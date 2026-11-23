@@ -1,4 +1,39 @@
-# Godot cape and character lab
+# Godot reference mage and cloth lab
+
+## Original reference rig — current default
+
+F5 now opens `reference_preview.tscn`: the original 1293 × 1217 reference mage,
+separated into **19 named cutouts** and reassembled as native `Polygon2D` meshes.
+The source is `../references/red-mage-reference-v1.png`, rather than the smaller
+128px v4 interpretation used by the earlier cloth study below.
+
+The workshop shows the animated rig beside the original. Use **Exact reference
+pose** to stop animation and compare the assembled artwork, **Separated parts**
+to inspect the cutouts in individual cards, and **Isolate a part** to inspect its
+original placement. Playback, restart, speed, strength and timeline scrubbing
+are available. The separated-parts view scrolls to show all 19 elements.
+
+The editable **idle** animation is a four-second loop with breathing, delayed
+head motion, cape sway, hat follow-through and a small sleeve movement. The sole
+region stays fixed. Five animated properties on the rig drive a continuous
+deformation field, sampled on a common 16px mesh grid. Adjacent parts share
+identical coordinates at their seams throughout the loop. No independently
+translated parts or duplicate painted joint patches are needed for this idle.
+
+Structure and editing details: [reference mage source guide](reference_mage/README.md).
+The earlier shared 3D cloth character remains available with
+`./projects/art-animation/godot.sh --play-cloth-character`; cape-only editing
+and checks remain available. Bevy still owns gameplay.
+
+Verified on this machine: zero duplicated source pixels; byte-for-byte RGBA
+reassembly; **zero differing pixels** between the native Godot rest render and
+the source render. All 121 animation keys at maximum strength preserve shared
+seams, stationary soles and positive mesh winding (minimum triangle area ratio
+0.522). Loop position/velocity continuity and the existing cloth checks pass.
+Eight GPU-rendered half-second poses were captured; selected poses and the
+workshop were visually inspected.
+These checks establish construction and rendering fidelity; user approval of
+the motion remains pending.
 
 Godot 4.7.2 is installed at `~/.local/share/godot/4.7.2/`, with a
 `~/.local/bin/godot` launcher and **Godot Editor** applications-menu entry.
@@ -13,13 +48,15 @@ From the repository root:
 
 ```sh
 ./projects/art-animation/install-godot.sh  # one-time setup on Linux x86_64
-./projects/art-animation/godot.sh          # open mage_with_cape.tscn in the editor
-./projects/art-animation/godot.sh --play   # run the combined character preview
+./projects/art-animation/godot.sh          # open reference_mage.tscn in the editor
+./projects/art-animation/godot.sh --play   # run the reference mage workshop
 ./projects/art-animation/godot.sh --cape   # edit the reusable cape asset separately
 ./projects/art-animation/godot.sh --play-cape  # run only the cape study
 ```
 
-Press **F5** in Godot for the resting character with its attached cape.
+Press **F5** in Godot for the original reference mage workshop.
+The following controls belong to the older **cloth character** preview
+(`--play-cloth-character`).
 **Play animation** pauses/resumes the body and cloth together, **Resting idle**
 switches breathing on/off,
 **Breeze** changes wind, **Stretch resistance** changes stiffness, and
@@ -100,7 +137,9 @@ current Bevy renderer; final PNG/timing export is a future handoff. The earlier
 ./projects/art-animation/godot.sh --build-rig
 ./projects/art-animation/godot.sh --build-cape
 ./projects/art-animation/godot.sh --build-character
+./projects/art-animation/godot.sh --build-reference
 ./projects/art-animation/godot.sh --check
+./projects/art-animation/godot.sh --check-render  # GPU required; writes ignored captures
 ```
 
 The builders replace their generated `.tscn` files, so save manual rig edits

@@ -18,8 +18,17 @@ Aseprite source, preserving its original 1293 × 1217 resolution, RGB colours
 and alpha on one editable layer named `Original reference pixels`. A PNG
 export from this document was decoded and compared against the original:
 zero RGBA pixel differences. No resizing, palette reduction or redrawing was
-applied. This is a faithful full-resolution image copy; limb separation,
-native gameplay resolution and animation remain future work.
+applied. This remains the faithful single-layer source copy.
+
+The original reference now also has a [native Godot rig](godot-rigging/reference_mage/README.md):
+19 separate, exclusive source-pixel parts rejoined with continuous mesh seams.
+The actual rest render matches the reference with zero differing pixels.
+An editable four-second idle adds breathing, cape sway and head/hat
+follow-through with planted soles. The workshop provides original/rig
+comparison, separated-parts inspection, isolation and playback controls.
+Motion approval, articulated actions, native gameplay resolution and Bevy
+integration remain pending. The reference PNG and single-layer Aseprite source
+are unchanged.
 
 The smaller Aseprite source below is the earlier hand-drawn interpretation.
 

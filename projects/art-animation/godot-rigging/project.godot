@@ -12,13 +12,13 @@ config_version=5
 
 config/name="Wild Magic — Character Rig Lab"
 config/description="Pixel character rig authoring and cape wind study. Bevy remains the game runtime."
-run/main_scene="res://character_preview.tscn"
+run/main_scene="res://reference_preview.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [display]
 
-window/size/viewport_width=960
-window/size/viewport_height=640
+window/size/viewport_width=1440
+window/size/viewport_height=900
 window/stretch/mode="canvas_items"
 
 [physics]

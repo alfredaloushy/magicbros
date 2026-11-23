@@ -2,12 +2,30 @@
 
 This file is updated as work progresses. Open it alongside the conversation to follow the build.
 
-## Current milestone: resting character with reusable Godot cape
+## Current milestone: original reference mage separated and animated in Godot
+
+The original 1293 × 1217 reference now has a structured 19-part native 2D rig,
+using exclusive source-pixel cutouts and shared mesh deformation at every seam.
+`godot.sh` opens its authoring scene; F5 runs a live/reference comparison with
+a separated-parts gallery, part isolation, exact-pose reset and animation
+controls. The editable four-second idle adds breathing, head and hat
+follow-through, cape sway and small sleeve motion with planted soles.
+
+Source RGBA reconstructs byte-for-byte with zero duplicate pixels. Native GPU
+rest renders match at every pixel after disabling Godot alpha-border correction
+on these textures. All 121 keys at maximum strength preserve seam alignment,
+positive triangle areas, fixed soles and continuous loop pose/velocity. The
+existing rig and Jolt cloth regressions also pass. The workshop and eight native
+animation poses were captured, with selected poses visually inspected. User
+motion acceptance and Bevy integration remain pending. See the
+[source guide](projects/art-animation/godot-rigging/reference_mage/README.md).
+
+### Earlier resting character with reusable Godot cape
 
 The user requested keeping the cape as a separate asset and attaching it to the
 character. `mage_with_cape.tscn` now instances the original `cape_world.tscn`, with
 a shoulder attachment and original pixel
-layers for the character. F5 opens `character_preview.tscn`; the cape-only study
+layers for the character. `--play-cloth-character` opens `character_preview.tscn`; the cape-only study
 remains available for independent editing. A 3.6-second editable `resting` loop
 now gives the torso gentle breathing about the belt and the head delayed motion,
 with planted feet. The shoulder follows the breath while the cape simulates freely.
@@ -126,12 +144,12 @@ The forward plan is in [ROADMAP.md](ROADMAP.md), from real Wi-Fi validation thro
 mobile controls, a polished combat slice, complete matches, expanded combat and
 release hardening. Each milestone has an explicit pass condition.
 
-Review the looping red mage idle in the open Aseprite window and the
-[reference brief](projects/art-animation/RED-MAGE.md). The generated side-facing
-sheet is now a saved six-frame Aseprite animation with cape/hat follow-through,
-fixed foot alignment, a GIF preview and a 3 × 2 PNG/JSON atlas. Refine motion
-and native pixel quality with the user, then
-continue running and a small courtyard sample using the
+Review the original-reference mage in the open Godot workshop. Compare the
+exact reference pose, inspect the 19 separated parts and review the four-second
+resting loop. Refine the connected cape/hat/head motion with the user, then
+plan articulated movement and an export handoff. The earlier six-frame
+Aseprite sheet remains available alongside this rig. Continue running and a
+small courtyard sample using the
 [art workflow](projects/art-animation/ASEPRITE-WORKFLOW.md). The art is not yet
 integrated into Bevy. The front-facing magenta image remains a separate source
 for the user's manual external-video workflow.

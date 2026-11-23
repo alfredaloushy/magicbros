@@ -1,16 +1,28 @@
 # Wild Magic Academy — art and animation project
 
-Status: active. The generated red mage idle sheet is imported as a six-frame
-Aseprite animation and previewed in the live editor. Style approval, native
-pixel cleanup, map artwork and engine integration remain pending.
+Status: active. The original reference mage is separated and animated in Godot,
+with exact rest-render fidelity. Motion approval, native gameplay resolution,
+map artwork and Bevy integration remain pending.
 
 ## Current work
+
+The current default is the **original reference mage**, separated into 19
+exclusive source-pixel cutouts and rejoined as a connected 2D Godot rig.
+`./projects/art-animation/godot.sh --play` shows the animated mage beside the
+original, with a separated-parts gallery, part isolation, exact rest pose and
+playback/scrub controls. The editable four-second idle adds breathing, head/hat
+follow-through and cape sway while keeping the soles fixed. Native GPU rest
+comparison reports zero differing pixels; source reassembly, seams, triangle
+winding and loop continuity pass. Motion approval remains pending. See the
+[reference rig guide](godot-rigging/reference_mage/README.md).
+
+### Earlier cloth study
 
 Current tool: [Godot character rig lab](godot-rigging/README.md), installed at the
 user's request. The original pixel character now instances the reusable cloth
 cape through a shoulder attachment. Broad placeholder body collisions were
 removed after they caused cloth crumpling.
-Open with `./projects/art-animation/godot.sh` and press F5 for the combined
+Run `./projects/art-animation/godot.sh --play-cloth-character` for the combined
 character preview, with a gentle resting/breathing loop, planted feet, wind,
 pause/reset and stretch-resistance controls. `Resting idle` switches breathing
 on/off; the head follows the chest with a slight delay and the cape follows the shoulder.

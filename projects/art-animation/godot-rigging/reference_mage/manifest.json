@@ -1,0 +1,219 @@
+{
+  "grid_step": 16,
+  "parts": [
+    {
+      "label": "Hat tassel",
+      "name": "HatTassel",
+      "rect": [
+        261,
+        309,
+        99,
+        123
+      ],
+      "visible_pixels": 8340
+    },
+    {
+      "label": "Face",
+      "name": "Face",
+      "rect": [
+        640,
+        499,
+        203,
+        169
+      ],
+      "visible_pixels": 18556
+    },
+    {
+      "label": "Ear",
+      "name": "Ear",
+      "rect": [
+        583,
+        571,
+        52,
+        51
+      ],
+      "visible_pixels": 1558
+    },
+    {
+      "label": "Hair and eye",
+      "name": "Hair",
+      "rect": [
+        434,
+        433,
+        423,
+        233
+      ],
+      "visible_pixels": 34923
+    },
+    {
+      "label": "Hat crown and star",
+      "name": "HatCrown",
+      "rect": [
+        345,
+        174,
+        600,
+        293
+      ],
+      "visible_pixels": 78133
+    },
+    {
+      "label": "Hat brim",
+      "name": "HatBrim",
+      "rect": [
+        322,
+        355,
+        674,
+        302
+      ],
+      "visible_pixels": 79202
+    },
+    {
+      "label": "Gold clasp",
+      "name": "Clasp",
+      "rect": [
+        711,
+        686,
+        53,
+        54
+      ],
+      "visible_pixels": 2030
+    },
+    {
+      "label": "Cape collar",
+      "name": "Collar",
+      "rect": [
+        485,
+        622,
+        345,
+        141
+      ],
+      "visible_pixels": 26607
+    },
+    {
+      "label": "Rear hand",
+      "name": "RearHand",
+      "rect": [
+        560,
+        878,
+        83,
+        61
+      ],
+      "visible_pixels": 4074
+    },
+    {
+      "label": "Front hand",
+      "name": "FrontHand",
+      "rect": [
+        798,
+        865,
+        77,
+        74
+      ],
+      "visible_pixels": 4004
+    },
+    {
+      "label": "Rear boot",
+      "name": "RearBoot",
+      "rect": [
+        477,
+        968,
+        190,
+        121
+      ],
+      "visible_pixels": 14198
+    },
+    {
+      "label": "Front boot",
+      "name": "FrontBoot",
+      "rect": [
+        663,
+        964,
+        195,
+        127
+      ],
+      "visible_pixels": 14321
+    },
+    {
+      "label": "Rear trouser leg",
+      "name": "RearLeg",
+      "rect": [
+        518,
+        912,
+        156,
+        74
+      ],
+      "visible_pixels": 6330
+    },
+    {
+      "label": "Front trouser leg",
+      "name": "FrontLeg",
+      "rect": [
+        683,
+        910,
+        132,
+        76
+      ],
+      "visible_pixels": 8420
+    },
+    {
+      "label": "Front sleeve",
+      "name": "FrontArm",
+      "rect": [
+        768,
+        747,
+        95,
+        167
+      ],
+      "visible_pixels": 6918
+    },
+    {
+      "label": "Rear sleeve",
+      "name": "RearArm",
+      "rect": [
+        560,
+        769,
+        103,
+        148
+      ],
+      "visible_pixels": 2143
+    },
+    {
+      "label": "Belt and buckle",
+      "name": "Belt",
+      "rect": [
+        636,
+        789,
+        154,
+        70
+      ],
+      "visible_pixels": 9101
+    },
+    {
+      "label": "Cape and gold hem",
+      "name": "Cape",
+      "rect": [
+        295,
+        723,
+        357,
+        282
+      ],
+      "visible_pixels": 59641
+    },
+    {
+      "label": "Tunic",
+      "name": "Torso",
+      "rect": [
+        621,
+        736,
+        187,
+        227
+      ],
+      "visible_pixels": 15411
+    }
+  ],
+  "size": [
+    1293,
+    1217
+  ],
+  "source_sha256": "69b34c97103cdbd24e61113cd7090b08f0ea9416e302aaa0592a94e119e746f1"
+}
