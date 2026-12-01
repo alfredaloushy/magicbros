@@ -1,4 +1,4 @@
-# LAN protocol v1
+# LAN protocol v2
 
 TCP carries UTF-8 JSON packets preceded by a four-byte unsigned big-endian payload
 length. Maximum payload is 64 KiB; receive/send queues are bounded to 256 KiB.
@@ -7,14 +7,16 @@ and coalesced messages are handled. Invalid frames/messages or socket errors end
 
 ## Handshake and direction
 
-1. Client sends `Hello { version: 1 }`.
-2. Host assigns slot 1 and returns `Welcome { version: 1, slot: 1 }`.
+1. Client sends `Hello { version: 2 }`.
+2. Host assigns slot 1 and returns `Welcome { version: 2, slot: 1 }`.
 3. Host sends initial `State`, then one after every four ticks (30Hz).
 4. Client sends `Input` at up to 60Hz.
 
 Host owns slot 0 and waits to simulate until the handshake. Queued host actions
 are cleared at join. The client cannot choose a player ID; extra peers are closed.
 Both sides validate version/message direction. Bump VERSION for incompatible changes.
+Version 2 adds the authoritative cosmetic `Actor.fire_hit_left` timer; update
+both peers together. Older clients are rejected during the handshake.
 
 ## Controls
 
@@ -44,7 +46,10 @@ Reflection changes current owner while preserving original caster, following the
 existing core counter-return and self-damage rules.
 
 Health, velocity, ground/jump/air-dash state, cooldowns, protection, Gust slow/
-launch timers and respawn generation all come from the host. Client state accepts
+launch timers, Fireball hit-feedback timer and respawn generation all come from
+the host. `fire_hit_left` is cosmetic: it adds no damage, stun or protection.
+Fireball impact effects remain in state for 1.10 seconds so residue can fade,
+while damage and knockback still resolve once at contact. Client state accepts
 two players with valid tuning and bounded object counts. Older/equal ticks are
 ignored after the first state. Entity fields in client presentation snapshots are
 placeholders: never feed them back to a simulation or treat them as network IDs.

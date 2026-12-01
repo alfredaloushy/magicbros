@@ -162,6 +162,11 @@ fn snapshots_roundtrip_all_combat_state_without_ecs_entity_ids() {
         },
         PlayerCommand::default(),
     ]);
+    simulation
+        .world
+        .get_mut::<wild_magic_core::model::Actor>(simulation.local_player)
+        .unwrap()
+        .fire_hit_left = 0.4;
     let frame = Frame::from_snapshot(&simulation.snapshot(), 42);
     let json = serde_json::to_vec(&Packet::State(Box::new(frame))).unwrap();
     assert!(!String::from_utf8_lossy(&json).contains("entity"));
@@ -175,6 +180,7 @@ fn snapshots_roundtrip_all_combat_state_without_ecs_entity_ids() {
     assert_eq!(frame.shots[0].original_slot, 0);
     let view = frame.view();
     assert_eq!(view.projectiles[0].id, 1);
+    assert_eq!(view.actors[0].actor.fire_hit_left, 0.4);
     assert_eq!(view.tuning.gust_launch_time, 0.2);
     assert!(view.actors[1].actor.air_dash_available);
 }

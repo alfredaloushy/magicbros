@@ -238,4 +238,63 @@ mod tests {
             assert_eq!(draw(&snapshot), draw(&received));
         }
     }
+
+    #[test]
+    fn impact_residue_and_fire_hit_feedback_match_after_lan_conversion() {
+        let mut simulation = Simulation::duel();
+        for entity in [simulation.local_player, simulation.dummy] {
+            simulation
+                .world
+                .get_mut::<wild_magic_core::model::Actor>(entity)
+                .unwrap()
+                .protection = 0.0;
+        }
+        simulation.step_players([
+            PlayerCommand {
+                cast: true,
+                aim_world: glam::Vec2::new(220.0, -233.0),
+                ..default()
+            },
+            PlayerCommand::default(),
+        ]);
+        for _ in 0..100 {
+            let snapshot = simulation.snapshot();
+            if snapshot
+                .actors
+                .iter()
+                .any(|view| view.actor.fire_hit_left > 0.0)
+            {
+                let received = Frame::from_snapshot(&snapshot, 0).view();
+                assert!(
+                    received
+                        .actors
+                        .iter()
+                        .any(|view| view.actor.fire_hit_left > 0.0)
+                );
+                assert_eq!(
+                    render::draw(&snapshot, glam::Vec2::ZERO, true),
+                    render::draw(&received, glam::Vec2::ZERO, true)
+                );
+                for _ in 0..80 {
+                    simulation.step_players([PlayerCommand::default(); 2]);
+                }
+                let residue = simulation.snapshot();
+                assert!(!residue.effects.is_empty());
+                assert!(
+                    residue
+                        .actors
+                        .iter()
+                        .all(|view| view.actor.fire_hit_left == 0.0)
+                );
+                let received = Frame::from_snapshot(&residue, 0).view();
+                assert_eq!(
+                    render::draw(&residue, glam::Vec2::ZERO, true),
+                    render::draw(&received, glam::Vec2::ZERO, true)
+                );
+                return;
+            }
+            simulation.step_players([PlayerCommand::default(); 2]);
+        }
+        panic!("no confirmed fire hit");
+    }
 }

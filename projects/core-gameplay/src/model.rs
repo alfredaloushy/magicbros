@@ -2,6 +2,10 @@ use bevy_ecs::prelude::*;
 use glam::Vec2;
 use serde::{Deserialize, Serialize};
 
+/// Presentation lifetimes only. Damage and knockback resolve at the impact tick.
+pub const FIREBALL_IMPACT_VISUAL_TIME: f32 = 1.10;
+pub const FIREBALL_HIT_VISUAL_TIME: f32 = 0.65;
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Spell {
     #[default]
@@ -70,6 +74,7 @@ pub struct Actor {
     pub respawn_left: f32,
     pub protection: f32,
     pub hit_flash: f32,
+    pub fire_hit_left: f32,
     pub health_reveal: f32,
     pub slow_left: f32,
     pub gust_launch_left: f32,
@@ -174,6 +179,7 @@ pub struct Effects(pub Vec<Effect>);
 pub struct Hit {
     pub target: Entity,
     pub damage: f32,
+    pub spell: Option<Spell>,
     pub impulse: Vec2,
     pub slow_duration: f32,
     /// Replace incoming motion with a forced Gust launch instead of adding force.

@@ -1,0 +1,20 @@
+{
+	"columns": 4,
+	"duration_seconds": 0.65,
+	"format": "RGBA8",
+	"frame_height": 96,
+	"frame_width": 64,
+	"frames": 20,
+	"height": 480,
+	"image": "fireball-hit-v1.png",
+	"loop": false,
+	"pivot": {
+		"x": 32,
+		"y": 64
+	},
+	"pixels": "fireball-hit-v1.rgba",
+	"scale": "Blast radius / reference_radius for impact; one world unit per pixel for player hit.",
+	"source": "../../godot-spells/fireball_hit.tscn",
+	"timing": "Normalize authoritative effect elapsed time to the clip; never wrap.",
+	"width": 256
+}

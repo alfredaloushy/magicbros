@@ -17,6 +17,7 @@ pub fn tick_lifetimes(
     for mut actor in &mut actors {
         actor.protection = (actor.protection - tuning.tick).max(0.0);
         actor.hit_flash = (actor.hit_flash - tuning.tick).max(0.0);
+        actor.fire_hit_left = (actor.fire_hit_left - tuning.tick).max(0.0);
         actor.health_reveal = (actor.health_reveal - tuning.tick).max(0.0);
         actor.slow_left = (actor.slow_left - tuning.tick).max(0.0);
         actor.gust_launch_left = (actor.gust_launch_left - tuning.tick).max(0.0);
@@ -45,6 +46,7 @@ pub fn respawn(
         actor.health = tuning.health;
         actor.protection = tuning.spawn_protection;
         actor.hit_flash = 0.0;
+        actor.fire_hit_left = 0.0;
         actor.health_reveal = 0.0;
         actor.slow_left = 0.0;
         actor.gust_launch_left = 0.0;
@@ -237,6 +239,7 @@ pub fn cast(
                 hits.0.push(Hit {
                     target,
                     damage: 0.0,
+                    spell: Some(Spell::Gust),
                     impulse: Vec2::new(
                         direction.x * tuning.gust_push,
                         (direction.y * tuning.gust_push).max(tuning.gust_lift),
@@ -327,8 +330,8 @@ pub fn projectiles(
             effects.0.push(Effect {
                 position: impact,
                 radius: tuning.fire_radius,
-                left: 0.28,
-                duration: 0.28,
+                left: FIREBALL_IMPACT_VISUAL_TIME,
+                duration: FIREBALL_IMPACT_VISUAL_TIME,
                 kind: EffectKind::Explosion,
             });
             for (target, actor, body) in &actors {
@@ -348,6 +351,7 @@ pub fn projectiles(
                 hits.0.push(Hit {
                     target,
                     damage: tuning.fire_damage * scale,
+                    spell: Some(Spell::Fireball),
                     impulse: direction * tuning.fire_push + Vec2::Y * 65.0,
                     slow_duration: 0.0,
                     launch: false,
@@ -389,6 +393,9 @@ pub fn damage(
         actor.slow_left = actor.slow_left.max(hit.slow_duration);
         if hit.damage > 0.0 {
             actor.hit_flash = 0.14;
+            if hit.spell == Some(Spell::Fireball) {
+                actor.fire_hit_left = FIREBALL_HIT_VISUAL_TIME;
+            }
             actor.health_reveal = 2.0;
             diagnostics.hits += 1;
         }
@@ -411,6 +418,7 @@ pub fn defeat(
             continue;
         }
         actor.respawn_left = tuning.respawn_time;
+        actor.fire_hit_left = 0.0;
         actor.dash_left = 0.0;
         actor.slow_left = 0.0;
         actor.gust_launch_left = 0.0;

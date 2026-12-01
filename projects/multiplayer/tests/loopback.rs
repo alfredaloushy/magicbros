@@ -106,23 +106,26 @@ fn real_peers_move_cast_and_agree_on_health_defeat_and_respawn() {
     pair.assert_agreement();
     pair.host_input.command.movement = Vec2::ZERO;
     pair.host_input.held_cast = true;
-    let (mut saw_damage, mut saw_death, mut saw_respawn) = (false, false, false);
+    let (mut saw_damage, mut saw_death, mut saw_respawn, mut saw_fire_hit) =
+        (false, false, false, false);
     for tick in 0..1800 {
         pair.host_input.command.aim_world = pair.host.view().actors[1].body.position;
         pair.step();
         let actor = &pair.client.view().actors[1].actor;
         saw_damage |= actor.health < 100.0;
+        saw_fire_hit |= actor.fire_hit_left > 0.0;
         saw_death |= !actor.alive();
         saw_respawn |= actor.generation > 0 && actor.alive();
         if tick % 8 == 0 {
             thread::sleep(Duration::from_millis(1));
         }
         if saw_respawn {
+            assert_eq!(actor.fire_hit_left, 0.0);
             break;
         }
     }
     assert!(
-        saw_damage && saw_death && saw_respawn,
+        saw_damage && saw_death && saw_respawn && saw_fire_hit,
         "combat loop did not replicate"
     );
     pair.assert_agreement();

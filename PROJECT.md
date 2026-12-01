@@ -2,7 +2,29 @@
 
 This file is updated as work progresses. Open it alongside the conversation to follow the build.
 
-## Current milestone complete: organic Fireball flight integrated into the game
+## Current milestone: Fireball impact, organic residue and attached player embers
+
+The user accepted the clean explosion baseline, then requested residue embers
+and a fire-specific hit cue, with embers remaining on the player during movement.
+The Godot workshop now shows a moving target: the fast 0.28s flash/flame burst
+gives way to irregular drifting residue over a 1.10s cosmetic clip. A separate
+0.65s hit overlay adds warm flash, small flame licks, shedding sparks and ember
+flecks attached to the wizard's clothing/current body position.
+
+Both effects are exported and integrated into the shared desktop/Bevy renderer.
+Damage and knockback still occur once at contact. The host starts the player
+feedback only for positive Fireball damage that passes protection, refreshes it
+on repeat hits and clears it on defeat/respawn. No burn damage or new gameplay
+status is added. Protocol v2 replicates the timer; impact art draws behind terrain.
+
+The burst was accepted as a baseline. Residue/player feedback were also accepted
+as a baseline, with the requested attached clothing flecks now implemented.
+Godot export checks and three native GPU phase captures pass; gameplay/render
+regressions cover expiry, no burn damage, moving-player attachment, terrain
+occlusion and host/client snapshot agreement. Follow-up in-game visual review
+remains separate from those checks. Casting/launch is still future work.
+
+### Previous milestone complete: organic Fireball flight integrated into the game
 
 On 2026-12-01 the user requested moving from character animation to spell
 animation, starting with Fireball in a clean Godot project, with questions and
@@ -95,17 +117,18 @@ been removed. Art exploration proceeds alongside the pending network gate.
 | --- | --- |
 | Read design document and earlier Godot prototype | Complete |
 | Separate development projects | Complete: five project directories with scope/handoff briefs |
-| Bevy ECS simulation | Implemented; 48 gameplay tests pass |
+| Bevy ECS simulation | Implemented; 51 gameplay tests pass |
 | Run, double jump, directional dash, solid platforms | Implemented; regression tests pass |
 | World-space aiming and spell switching | Implemented |
 | Fireball, explosions, damage, knockback | Implemented; regression tests pass |
 | Fireball flight artwork | Organic Godot animation finished; 96-frame export integrated in both desktop renderers; 1.25x gameplay scale |
+| Fireball impact and hit feedback | Integrated baseline: fast burst, 1.10s residue and 0.65s player-attached flame/ember feedback; no burn damage |
 | Gust push and projectile return | Implemented; regression tests pass |
 | Gust knockback tuning | Fixed 850 launch, minimum 500 upward lift, 0.2s forced motion; 190-unit range |
 | Gust movement slow | In-range hits reduce run/dash speed and dash reach by 30% for 1 second; timer shown |
 | Defeat, protection and automatic respawn | Implemented; regression tests pass |
 | Offline desktop test window and basic HUD | Builds; CLI/render/input regressions pass; snapshot reviewed |
-| Full Bevy renderer adapter | Bevy 0.18.1 downloaded; build, six adapter tests and strict Clippy pass |
+| Full Bevy renderer adapter | Bevy 0.18.1 downloaded; build, ten adapter tests and strict Clippy pass |
 | Bevy window startup | Running on NVIDIA GTX 1650 / Vulkan after graphics library fix |
 | Core baseline | Accepted by user after local playtesting; tuning retained |
 | Formatting and static checks | Pass: rustfmt, Clippy with warnings denied, shell syntax |
@@ -125,7 +148,7 @@ been removed. Art exploration proceeds alongside the pending network gate.
 ## Development projects
 
 - `projects/core-gameplay/` — active: movement, combat, collision and respawn.
-- `projects/art-animation/` — Fireball flight finished and integrated; character and map work remain.
+- `projects/art-animation/` — Fireball flight and impact/hit baselines integrated; casting, character and map work remain.
 - `projects/multiplayer/` — implemented authoritative host, input transport and synchronization.
 - `projects/ui-audio/` — HUD, menus, feedback, audio and eventual touch controls.
 - `projects/mobile-builds/` — Android/iOS packaging, device testing and performance.
@@ -145,13 +168,16 @@ The existing Godot project remains available as a reference.
 
 ## Latest verification
 
-- 60 tests pass: 48 gameplay, five shared input/clock, seven desktop CLI/render.
-- Six additional full-Bevy adapter tests pass; its strict Clippy check and build pass.
+- 66 tests pass: 51 gameplay, five shared input/clock, ten desktop CLI/render.
+- Ten additional full-Bevy adapter tests pass; its strict Clippy check and build pass.
 - Fourteen LAN tests pass, including six real TCP loopback cases and stalled-input
-  handling. Total: 80 tests across core/harness, Bevy adapter and LAN package.
+  handling. Total: 90 tests across core/harness, Bevy adapter and LAN package.
 - Godot export verifies 96 transparent frames, clear borders, a bright fixed
   pivot and identical zero/eight-second poses. Fireball render tests cover
   aiming/pivots, animation, returns and identical LAN-converted presentation.
+- Impact/hit exports verify hard alpha, unclipped frames and transparent endings.
+  New regressions cover player attachment, residue lifetime, terrain occlusion,
+  protected/Gust hits, feedback clearing and unchanged health after the initial hit.
 - Includes a 12,000-tick combat soak and regressions for missed clicks, thin-wall
   shots, dash/jump consumption, dash knockback, counter-returns and resize aiming.
 - `projects/core-gameplay/check.sh` passes from the project-local Cargo cache.
@@ -174,9 +200,9 @@ The forward plan is in [ROADMAP.md](ROADMAP.md), from real Wi-Fi validation thro
 mobile controls, a polished combat slice, complete matches, expanded combat and
 release hardening. Each milestone has an explicit pass condition.
 
-Fireball flight is finished and integrated, including the requested larger
-gameplay scale. Next spell-art work can move to Fireball casting/impact or Gust,
-according to the user's choice. Follow-up playtesting can review the final size.
+Playtest the impact/residue and player-attached ember baseline, then refine from
+the user's feedback. Fireball casting/launch or Gust can follow next. Flight
+remains finished and integrated at the requested larger gameplay scale.
 
 Character work is set aside for now. Its next steps remain: review the
 original-reference mage in the Godot workshop. Compare the

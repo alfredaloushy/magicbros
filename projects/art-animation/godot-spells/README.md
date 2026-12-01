@@ -15,6 +15,10 @@ From the repository root:
 ./projects/art-animation/spell-godot.sh --check  # import and script checks
 ./projects/art-animation/spell-godot.sh --capture # GPU still in ignored art cache
 ./projects/art-animation/spell-godot.sh --export  # bake verified game-ready frames
+./projects/art-animation/spell-godot.sh --impact  # edit the impact separately
+./projects/art-animation/spell-godot.sh --play-impact # flight/hit/residue preview
+./projects/art-animation/spell-godot.sh --export-impact # bake impact + player hit
+./projects/art-animation/spell-godot.sh --capture-impact # GPU phase captures
 ```
 
 The workshop shows a 5x native study and a moving preview at the 1.25x game scale.
@@ -57,5 +61,36 @@ the exporter carries that value into the runtime constants and JSON metadata.
 
 Godot import/export checks and GPU render inspection pass. Core and full Bevy
 checks cover animation, aiming/pivots and matching LAN snapshot presentation.
-Casting/launch and impact animation remain separate future work; the existing
-impact rings remain in use. Bevy owns collision, flight speed, damage and timing.
+Bevy owns collision, flight speed, damage and timing.
+
+## Impact and player-hit baseline
+
+The user found the baseline explosion clean and requested organic residue and
+visible fire-hit feedback on the player. `fireball_impact.tscn` now has a quick
+flash and expanding flame burst over the original 0.28 seconds, followed by
+individually timed, flickering ember fragments that drift and cool away. The
+whole cosmetic clip lasts 1.10 seconds and exports 44 frames at 80 x 80 with
+pivot (40, 40). The game scales it to the existing authoritative blast radius
+and draws it behind solid platforms and characters.
+
+`fireball_hit.tscn` adds 0.65 seconds of small uneven flame licks and sparks
+around a struck wizard, including glowing flecks attached to its clothing.
+The entire overlay follows the actor's current position as they move. Its
+20 frames are 64 x 96, pivot (32, 64), at one world
+unit per native pixel. The game briefly warms the existing hit flash to orange
+and places the overlay on the actor's current position. The host starts the
+timer only on confirmed positive Fireball damage, refreshes it on another hit,
+and clears it on defeat/respawn. This adds no burn damage or gameplay status.
+Protected hits and Gust do not start the effect.
+
+`--play-impact` shows the flight, burst, player response and residue together.
+Space pauses, R replays, 1/2 select slow/normal playback, and the slider scrubs
+the aftermath. The target moves after contact to demonstrate that clothing
+embers stay with the player while impact-site residue stays behind. This
+workshop is an art preview; the game decides actual hits.
+`--export-impact` bakes both clips with hard-alpha, border and transparent-ending
+checks. PNG/RGBA/JSON/Rust exports live under `../exports/spells/`.
+`--capture-impact` captures three GPU-rendered review phases to the ignored cache.
+
+These are integrated baselines for further adjustment. Casting/launch remains
+the next separate piece of Fireball animation.

@@ -7,6 +7,10 @@ use wild_magic_core::model::{EffectKind, Snapshot, Spell};
 
 #[path = "../../../art-animation/exports/spells/fireball-flight-v1.rs"]
 mod fireball_asset;
+#[path = "../../../art-animation/exports/spells/fireball-hit-v1.rs"]
+mod hit_asset;
+#[path = "../../../art-animation/exports/spells/fireball-impact-v1.rs"]
+mod impact_asset;
 
 pub const WIDTH: usize = 1280;
 pub const HEIGHT: usize = 720;
@@ -15,6 +19,29 @@ const MUTED: u32 = 0x9694b4;
 const FIRE: u32 = 0xffb45e;
 const GUST: u32 = 0x7ee8d8;
 const BLUE: u32 = 0xada1ff;
+
+struct EffectClip {
+    size: [usize; 2],
+    pivot: [usize; 2],
+    columns: usize,
+    frames: usize,
+    pixels: &'static [u8],
+}
+
+const IMPACT_CLIP: EffectClip = EffectClip {
+    size: [impact_asset::WIDTH, impact_asset::HEIGHT],
+    pivot: [impact_asset::PIVOT_X, impact_asset::PIVOT_Y],
+    columns: impact_asset::COLUMNS,
+    frames: impact_asset::FRAMES,
+    pixels: impact_asset::PIXELS,
+};
+const HIT_CLIP: EffectClip = EffectClip {
+    size: [hit_asset::WIDTH, hit_asset::HEIGHT],
+    pivot: [hit_asset::PIVOT_X, hit_asset::PIVOT_Y],
+    columns: hit_asset::COLUMNS,
+    frames: hit_asset::FRAMES,
+    pixels: hit_asset::PIXELS,
+};
 
 pub fn screen_to_world(p: Vec2) -> Vec2 {
     Vec2::new(p.x - 640.0, 360.0 - p.y)
@@ -177,6 +204,48 @@ impl Canvas {
             self.ring(center, 10.0 * art::WORLD_SCALE, 1.0, GUST);
         }
     }
+    fn impact(&mut self, center: Vec2, radius: f32, progress: f32) {
+        self.effect_clip(
+            center,
+            radius / impact_asset::REFERENCE_RADIUS,
+            progress,
+            &IMPACT_CLIP,
+        );
+    }
+    fn effect_clip(&mut self, center: Vec2, scale: f32, progress: f32, art: &EffectClip) {
+        if !scale.is_finite() || scale <= 0.0 || !progress.is_finite() {
+            return;
+        }
+        let [width, height] = art.size;
+        let pivot = Vec2::new(art.pivot[0] as f32, art.pivot[1] as f32);
+        let min = center - pivot * scale;
+        let max = min + Vec2::new(width as f32, height as f32) * scale;
+        // Impact is a one-shot: clamp to its transparent ending instead of looping.
+        let frame = (progress.clamp(0.0, 1.0) * (art.frames - 1) as f32).round() as usize;
+        let left = frame % art.columns * width;
+        let top = frame / art.columns * height;
+        for y in (min.y.floor() as i32).max(0)..(max.y.ceil() as i32).min(HEIGHT as i32) {
+            for x in (min.x.floor() as i32).max(0)..(max.x.ceil() as i32).min(WIDTH as i32) {
+                let source = (Vec2::new(x as f32 + 0.5, y as f32 + 0.5) - center) / scale + pivot;
+                if !(0.0..width as f32).contains(&source.x)
+                    || !(0.0..height as f32).contains(&source.y)
+                {
+                    continue;
+                }
+                let index =
+                    ((top + source.y as usize) * width * art.columns + left + source.x as usize)
+                        * 4;
+                let rgba = &art.pixels[index..index + 4];
+                if rgba[3] != 0 {
+                    self.dot(
+                        x,
+                        y,
+                        u32::from(rgba[0]) << 16 | u32::from(rgba[1]) << 8 | u32::from(rgba[2]),
+                    );
+                }
+            }
+        }
+    }
     fn text(&mut self, x: i32, y: i32, text: &str, scale: i32, color: u32) {
         for (index, letter) in text.to_uppercase().chars().enumerate() {
             let rows = glyph(letter);
@@ -235,7 +304,18 @@ pub fn draw_session(
     c.text(44, 154, "01 / MOVEMENT + QUICK CASTS", 2, 0x54506c);
     c.text(44, 178, "DESKTOP TEST ARENA", 1, 0x54506c);
 
-    // Arena, actor and impact geometry remains placeholder art, independent of collision.
+    // Blast art sits behind solid terrain, so ground and wall hits do not draw
+    // flame over the platform face. Actors/HUD remain readable in front of it.
+    for effect in &state.effects {
+        if matches!(effect.kind, EffectKind::Explosion) && effect.duration > 0.0 {
+            c.impact(
+                screen(effect.position),
+                effect.radius,
+                1.0 - effect.left / effect.duration,
+            );
+        }
+    }
+    // Arena and actor geometry remains placeholder art, independent of collision.
     for p in &state.platforms {
         let top = screen(p.center + Vec2::new(-p.half.x, p.half.y));
         c.rect(
@@ -264,10 +344,7 @@ pub fn draw_session(
         let p = screen(effect.position);
         let progress = 1.0 - effect.left / effect.duration;
         match effect.kind {
-            EffectKind::Explosion => {
-                c.ring(p, effect.radius * (0.45 + progress * 0.55), 3.0, FIRE);
-                c.ring(p, effect.radius * 0.5 * (1.0 - progress), 2.0, 0xffe4a8);
-            }
+            EffectKind::Explosion => {}
             EffectKind::Gust { direction } => {
                 let facing = -direction.y.atan2(direction.x);
                 for radius in [0.35, 0.65, 1.0] {
@@ -315,7 +392,11 @@ pub fn draw_session(
             continue;
         }
         let color = if actor.hit_flash > 0.0 {
-            0xffffff
+            if actor.fire_hit_left > 0.0 {
+                FIRE
+            } else {
+                0xffffff
+            }
         } else {
             color
         };
@@ -345,6 +426,14 @@ pub fn draw_session(
         c.rect(p.x as i32 + eye_x, p.y as i32 - 12, 4, 4, 0x242032);
         let hand = p + Vec2::new(actor.aim.x, -actor.aim.y) * 23.0;
         c.circle(hand, 4.0, 0xf0c9a8);
+        if actor.fire_hit_left > 0.0 {
+            c.effect_clip(
+                p,
+                1.0,
+                1.0 - actor.fire_hit_left / wild_magic_core::model::FIREBALL_HIT_VISUAL_TIME,
+                &HIT_CLIP,
+            );
+        }
         let label = if actor.slot == local_slot {
             "YOU"
         } else if practice {
@@ -667,5 +756,116 @@ mod tests {
         assert!(reflected.pixels[360 * WIDTH + 640] >> 16 > 240);
         // Scene edges and zero-velocity presentation must remain safe as well.
         reflected.fireball(Vec2::ZERO, Vec2::ZERO, frame, false);
+    }
+
+    #[test]
+    fn impact_expands_cools_and_finishes_without_looping() {
+        let center = Vec2::new(640.0, 360.0);
+        let render = |progress| {
+            let mut canvas = Canvas::new();
+            canvas.impact(center, 82.0, progress);
+            canvas.pixels
+        };
+        let flash = render(0.0);
+        let burst = render(0.10 / 1.10);
+        let tail = render(0.82);
+        let count = |pixels: &[u32]| pixels.iter().filter(|pixel| **pixel != 0x161523).count();
+        assert!(flash[360 * WIDTH + 640] >> 16 > 240);
+        assert!(count(&burst) > count(&flash) * 2);
+        assert!(count(&tail) < count(&burst));
+        assert!(
+            count(&render(0.50)) > 0,
+            "residue must outlive the initial burst"
+        );
+        assert_eq!(count(&render(1.0)), 0);
+        assert_eq!(count(&render(1.5)), 0);
+        let mut small = Canvas::new();
+        small.impact(center, 41.0, 0.10 / 1.10);
+        assert!(count(&small.pixels) < count(&burst) / 2);
+        small.impact(Vec2::ZERO, 82.0, 0.10 / 1.10);
+    }
+
+    #[test]
+    fn a_real_fireball_hit_replaces_flight_with_an_impact_behind_terrain() {
+        use wild_magic_core::model::{Effect, PlayerCommand};
+        let mut simulation = Simulation::default();
+        simulation.step(PlayerCommand {
+            aim_world: Vec2::new(-220.0, -1000.0),
+            cast: true,
+            ..Default::default()
+        });
+        for _ in 0..30 {
+            let snapshot = simulation.snapshot();
+            if snapshot
+                .effects
+                .iter()
+                .any(|effect| matches!(effect.kind, EffectKind::Explosion))
+            {
+                assert!(snapshot.projectiles.is_empty());
+                assert_eq!(
+                    snapshot.effects[0].duration,
+                    wild_magic_core::model::FIREBALL_IMPACT_VISUAL_TIME
+                );
+                assert_eq!(snapshot.effects[0].radius, snapshot.tuning.fire_radius);
+                let frame = draw(&snapshot, Vec2::ZERO, true);
+                let mut without_impact = snapshot.clone();
+                without_impact.effects.clear();
+                assert_ne!(frame, draw(&without_impact, Vec2::ZERO, true));
+                // At the floor center, opaque terrain must occlude the blast.
+                let mut over_floor = without_impact.clone();
+                over_floor.effects.push(Effect {
+                    position: Vec2::new(0.0, -280.0),
+                    radius: 82.0,
+                    left: 0.98,
+                    duration: 1.10,
+                    kind: EffectKind::Explosion,
+                });
+                let covered = draw(&over_floor, Vec2::ZERO, true);
+                let bare = draw(&without_impact, Vec2::ZERO, true);
+                for y in 625..655 {
+                    for x in 580..700 {
+                        assert_eq!(covered[y * WIDTH + x], bare[y * WIDTH + x]);
+                    }
+                }
+                return;
+            }
+            simulation.step(PlayerCommand::default());
+        }
+        panic!("downward Fireball never produced a ground impact");
+    }
+
+    #[test]
+    fn attached_fire_embers_follow_the_player_when_the_body_moves() {
+        let mut snapshot = Simulation::default().snapshot();
+        for position in [Vec2::new(-220.0, -233.0), Vec2::new(90.0, -100.0)] {
+            snapshot.actors[0].body.position = position;
+            snapshot.actors[0].actor.hit_flash = 0.0;
+            snapshot.actors[0].actor.fire_hit_left = 0.35;
+            let with_embers = draw(&snapshot, Vec2::ZERO, true);
+            snapshot.actors[0].actor.fire_hit_left = 0.0;
+            let plain = draw(&snapshot, Vec2::ZERO, true);
+            let center = screen(position);
+            let changed: Vec<_> = with_embers
+                .iter()
+                .zip(&plain)
+                .enumerate()
+                .filter(|(_, (a, b))| a != b)
+                .map(|(index, _)| {
+                    Vec2::new((index % WIDTH) as f32, (index / WIDTH) as f32) - center
+                })
+                .collect();
+            assert!(!changed.is_empty());
+            assert!(
+                changed
+                    .iter()
+                    .all(|p| p.x.abs() < 32.0 && (-64.0..32.0).contains(&p.y))
+            );
+            assert!(
+                changed
+                    .iter()
+                    .any(|p| p.x.abs() < 13.0 && (-8.0..23.0).contains(&p.y)),
+                "some ember flecks must cling to the clothing"
+            );
+        }
     }
 }

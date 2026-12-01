@@ -48,8 +48,21 @@ prediction or lockstep claim. Bevy Entity values remain process-local.
   Sample with remaining projectile lifetime and stable ID, rotating around the
   head pivot using velocity. Reflections keep the flame with a teal return ring.
   PNG/JSON are the portable handoff; raw RGBA and generated Rust constants embed
-  the same pixels into both current desktop renderers. Casting and impacts
-  remain separate presentation work.
+  the same pixels into both current desktop renderers. Casting remains separate
+  presentation work.
+- Fireball impacts use `fireball-impact-v1`: 44 frames, 80 x 80, pivot (40, 40),
+  source radius 32. Scale by the effect's actual blast radius / 32, normalize
+  its authoritative lifetime and play once. The fast burst remains 0.28s;
+  cosmetic residue extends the effect record to 1.10s. Damage/knockback still
+  happen once at contact. Terrain and actors occlude the impact artwork.
+- `Actor.fire_hit_left` is a host-controlled 0.65s cosmetic timer, started only
+  after positive Fireball damage passes protection. It refreshes on another
+  hit and clears on defeat/respawn. Use the `fireball-hit-v1` overlay (20 frames,
+  64 x 96, body-center pivot (32, 64), scale 1) and the warm hit flash to show
+  the struck actor. Clothing flecks and the overlay move with the current body
+  position; impact residue stays at the world-space blast location. Do not infer
+  hits from overlapping art. This is not a burn,
+  stun or damage-over-time mechanic. Protocol v2 carries the new timer.
 - Use `Actor.aim`, body velocity/grounded, dash state, health, hit flash, protection
   and generation to select animation. Cosmetics must not modify collision.
 - `Actor.air_dash_available` is a single charge restored by ground/platform contact

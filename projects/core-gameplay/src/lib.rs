@@ -144,6 +144,7 @@ fn spawn_actor(world: &mut World, slot: u8, position: Vec2, tuning: &Tuning) -> 
                 respawn_left: 0.0,
                 protection: tuning.spawn_protection,
                 hit_flash: 0.0,
+                fire_hit_left: 0.0,
                 health_reveal: 0.0,
                 slow_left: 0.0,
                 gust_launch_left: 0.0,

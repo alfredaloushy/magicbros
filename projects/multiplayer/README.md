@@ -43,6 +43,10 @@ library paths and project-local Cargo cache.
 
 ## Architecture
 
+Protocol v2 includes the host-controlled cosmetic Fireball hit-feedback timer.
+Both computers should use the same repository revision. Damage still resolves
+once at contact; residue and attached player embers add no burn damage.
+
 - Host: 120 simulation ticks/second, existing core systems and tuning.
 - Client: up to 60 control messages/second; host snapshots: 30/second.
 - Nonblocking TCP with TCP_NODELAY and bounded, length-prefixed JSON frames.

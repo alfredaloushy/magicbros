@@ -1,8 +1,8 @@
 # Wild Magic Academy — art and animation project
 
-Status: Fireball flight animation is finished in the Godot spell lab and
-integrated into the shared game renderer. Character motion approval and map
-artwork remain pending.
+Status: Fireball flight is finished; impact, lingering residue and player-hit
+feedback now have integrated Godot baselines. Character motion approval and
+map artwork remain pending.
 
 ## Current work
 
@@ -14,9 +14,14 @@ editing; `--play` shows an enlarged animated study and a moving game-scale
 preview. The user accepted the organic pixel flame and embers, then requested
 final polish and game integration. The final eight-second animation exports
 96 transparent frames and is used in solo practice and LAN presentation.
-An in-game review led to a 1.25x visual scale for readability. Casting and impact
-animation follow later. The user wants questions and visible updates during
-future animation work.
+An in-game review led to a 1.25x visual scale for readability.
+`spell-godot.sh --play-impact` opens the new impact baseline: the user accepted
+the clean burst and requested lingering organic residue plus a fire-hit cue
+on the struck player. Both are exported into the game, with 1.10s aftermath and
+0.65s player feedback. At the user's request, glowing clothing embers remain
+attached as the player moves; the workshop demonstrates this on a moving target.
+Casting/launch follows later. The user wants questions
+and visible updates during future animation work.
 
 ### Character animation — previous focus
 

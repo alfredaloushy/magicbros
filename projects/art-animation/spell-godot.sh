@@ -8,5 +8,9 @@ case "${1:---editor}" in
   --check) exec "$spell_godot" --headless --editor --path "$spell_root/godot-spells" --import --quit ;;
   --capture) exec "$spell_godot" --audio-driver Dummy --path "$spell_root/godot-spells" --script res://capture.gd ;;
   --export) exec "$spell_godot" --audio-driver Dummy --path "$spell_root/godot-spells" --script res://export_fireball.gd ;;
-  *) echo 'Usage: spell-godot.sh [--editor|--play|--check|--capture|--export]' >&2; exit 2 ;;
+  --impact) exec "$spell_godot" --editor --audio-driver Dummy --path "$spell_root/godot-spells" res://fireball_impact.tscn ;;
+  --play-impact) exec "$spell_godot" --audio-driver Dummy --path "$spell_root/godot-spells" res://impact_workshop.tscn ;;
+  --export-impact) exec "$spell_godot" --audio-driver Dummy --path "$spell_root/godot-spells" --script res://export_impact.gd ;;
+  --capture-impact) exec "$spell_godot" --audio-driver Dummy --path "$spell_root/godot-spells" --script res://capture_impact.gd ;;
+  *) echo 'Usage: spell-godot.sh [--editor|--play|--check|--capture|--export|--impact|--play-impact|--export-impact|--capture-impact]' >&2; exit 2 ;;
 esac

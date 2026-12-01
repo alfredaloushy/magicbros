@@ -19,6 +19,13 @@ playtest has been claimed by the implementation checks.
   and diagonally: the bright head follows the shot and its compact flame/embers
   trail behind. Review the 1.25x visual scale for combat readability. A Gust return
   rotates the same flame immediately and adds a teal ring; impact removes it.
+- [ ] Review the impact baseline: quick flash/burst, then sparse cooling embers.
+  Ground/wall art should hide residue inside solid terrain. A damaged wizard
+  briefly flashes warm orange and sheds small flame licks/sparks that follow
+  movement, with ember flecks clinging to clothing. Move/jump after a hit and
+  confirm those flecks stay on the player. Feedback fades without further
+  health loss; protected/Gust hits do
+  not trigger it, and defeat/respawn clears it.
 - [ ] Use 1/2, Q and right mouse to switch. Switching causes no unwanted casts.
 - [ ] Hit the dummy with Fireball. Impact damages and pushes it; four ordinary
   direct hits defeat a full-health unprotected target.

@@ -14,6 +14,109 @@ fn ready() -> Simulation {
     sim
 }
 
+#[test]
+fn fireball_hit_feedback_refreshes_and_expires_without_burn_damage() {
+    let mut sim = ready();
+    sim.step(PlayerCommand {
+        cast: true,
+        aim_world: Vec2::new(220.0, -233.0),
+        ..Default::default()
+    });
+    for _ in 0..100 {
+        if sim.world.get::<Actor>(sim.dummy).unwrap().fire_hit_left > 0.0 {
+            let health = sim.world.get::<Actor>(sim.dummy).unwrap().health;
+            assert_eq!(health, 75.0);
+            ticks(&mut sim, 20);
+            let fading = sim.world.get::<Actor>(sim.dummy).unwrap().fire_hit_left;
+            assert!(fading > 0.0 && fading < FIREBALL_HIT_VISUAL_TIME);
+            sim.world.resource_mut::<PendingHits>().0.push(Hit {
+                target: sim.dummy,
+                damage: 1.0,
+                spell: Some(Spell::Fireball),
+                impulse: Vec2::ZERO,
+                slow_duration: 0.0,
+                launch: false,
+            });
+            sim.step(PlayerCommand::default());
+            assert_eq!(
+                sim.world.get::<Actor>(sim.dummy).unwrap().fire_hit_left,
+                FIREBALL_HIT_VISUAL_TIME
+            );
+            ticks(&mut sim, 85);
+            let actor = sim.world.get::<Actor>(sim.dummy).unwrap();
+            assert_eq!(actor.fire_hit_left, 0.0);
+            assert_eq!(actor.health, health - 1.0);
+            return;
+        }
+        sim.step(PlayerCommand::default());
+    }
+    panic!("Fireball never produced damage feedback");
+}
+
+#[test]
+fn fire_feedback_requires_unprotected_damage_from_fireball() {
+    let mut sim = Simulation::default();
+    let target = sim.local_player;
+    let hit = |damage, spell| Hit {
+        target,
+        damage,
+        spell,
+        impulse: Vec2::ZERO,
+        slow_duration: 0.0,
+        launch: false,
+    };
+    sim.world
+        .resource_mut::<PendingHits>()
+        .0
+        .push(hit(10.0, Some(Spell::Fireball)));
+    sim.step(PlayerCommand::default());
+    assert_eq!(sim.world.get::<Actor>(target).unwrap().health, 100.0);
+    assert_eq!(sim.world.get::<Actor>(target).unwrap().fire_hit_left, 0.0);
+    sim.world.get_mut::<Actor>(target).unwrap().protection = 0.0;
+    for (damage, spell) in [
+        (10.0, None),
+        (0.0, Some(Spell::Gust)),
+        (0.0, Some(Spell::Fireball)),
+    ] {
+        sim.world
+            .resource_mut::<PendingHits>()
+            .0
+            .push(hit(damage, spell));
+        sim.step(PlayerCommand::default());
+        assert_eq!(sim.world.get::<Actor>(target).unwrap().fire_hit_left, 0.0);
+    }
+}
+
+#[test]
+fn defeat_and_respawn_clear_fire_hit_feedback() {
+    let mut sim = ready();
+    sim.world
+        .get_mut::<Actor>(sim.local_player)
+        .unwrap()
+        .fire_hit_left = 0.5;
+    sim.world.resource_mut::<PendingHits>().0.push(Hit {
+        target: sim.local_player,
+        damage: 100.0,
+        spell: Some(Spell::Fireball),
+        impulse: Vec2::ZERO,
+        slow_duration: 0.0,
+        launch: false,
+    });
+    sim.step(PlayerCommand::default());
+    assert!(!sim.world.get::<Actor>(sim.local_player).unwrap().alive());
+    assert_eq!(
+        sim.world
+            .get::<Actor>(sim.local_player)
+            .unwrap()
+            .fire_hit_left,
+        0.0
+    );
+    ticks(&mut sim, 245);
+    let actor = sim.world.get::<Actor>(sim.local_player).unwrap();
+    assert_eq!(actor.generation, 1);
+    assert_eq!(actor.fire_hit_left, 0.0);
+}
+
 fn ticks(sim: &mut Simulation, count: usize) {
     for _ in 0..count {
         sim.step(PlayerCommand::default());
@@ -316,6 +419,7 @@ fn respawn_restores_spent_air_dash() {
     sim.world.resource_mut::<PendingHits>().0.push(Hit {
         target: sim.local_player,
         damage: 100.0,
+        spell: None,
         impulse: Vec2::ZERO,
         slow_duration: 0.0,
         launch: false,
@@ -502,6 +606,7 @@ fn dash_does_not_erase_vertical_hit_impulse() {
     sim.world.resource_mut::<PendingHits>().0.push(Hit {
         target: sim.local_player,
         damage: 0.0,
+        spell: None,
         impulse: Vec2::Y * 200.0,
         slow_duration: 0.0,
         launch: false,
@@ -861,6 +966,7 @@ fn slow_local(sim: &mut Simulation, duration: f32) {
     sim.world.resource_mut::<PendingHits>().0.push(Hit {
         target: sim.local_player,
         damage: 0.0,
+        spell: None,
         impulse: Vec2::ZERO,
         slow_duration: duration,
         launch: false,
@@ -1072,6 +1178,7 @@ fn spawn_protection_blocks_damage_and_cast_ends_protection() {
     sim.world.resource_mut::<PendingHits>().0.push(Hit {
         target: sim.local_player,
         damage: 100.0,
+        spell: None,
         impulse: Vec2::X * 500.0,
         slow_duration: 1.0,
         launch: false,
@@ -1109,6 +1216,7 @@ fn defeat_cleans_projectiles_disables_actions_and_respawns_once() {
     sim.world.resource_mut::<PendingHits>().0.push(Hit {
         target: sim.local_player,
         damage: 100.0,
+        spell: None,
         impulse: Vec2::ZERO,
         slow_duration: 1.0,
         launch: false,
