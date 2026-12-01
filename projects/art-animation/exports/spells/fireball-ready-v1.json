@@ -1,0 +1,20 @@
+{
+	"columns": 4,
+	"duration_seconds": 4.0,
+	"format": "RGBA8",
+	"frame_height": 56,
+	"frame_width": 64,
+	"frames": 96,
+	"height": 1344,
+	"image": "fireball-ready-v1.png",
+	"loop": true,
+	"pivot": {
+		"x": 32,
+		"y": 28
+	},
+	"pixels": "fireball-ready-v1.rgba",
+	"scale": "One world unit per pixel; center on current hand, fixed world orientation.",
+	"source": "../../godot-spells/fireball_ready.tscn",
+	"timing": "Loop using authoritative tick time; 24 FPS across four seconds.",
+	"width": 256
+}

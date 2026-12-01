@@ -20,6 +20,8 @@ mod hit_asset;
 mod impact_asset;
 #[path = "../../../art-animation/exports/spells/fireball-launch-v1.rs"]
 mod launch_asset;
+#[path = "../../../art-animation/exports/spells/fireball-ready-v1.rs"]
+mod ready_asset;
 #[path = "../../../art-animation/exports/spells/fireball-clash-wave-v1.rs"]
 mod wave_asset;
 
@@ -66,6 +68,13 @@ const LAUNCH_CLIP: EffectClip = EffectClip {
     columns: launch_asset::COLUMNS,
     frames: launch_asset::FRAMES,
     pixels: launch_asset::PIXELS,
+};
+const READY_CLIP: EffectClip = EffectClip {
+    size: [ready_asset::WIDTH, ready_asset::HEIGHT],
+    pivot: [ready_asset::PIVOT_X, ready_asset::PIVOT_Y],
+    columns: ready_asset::COLUMNS,
+    frames: ready_asset::FRAMES,
+    pixels: ready_asset::PIXELS,
 };
 
 pub fn screen_to_world(p: Vec2) -> Vec2 {
@@ -517,6 +526,19 @@ pub fn draw_session(
         c.rect(p.x as i32 + eye_x, p.y as i32 - 12, 4, 4, 0x242032);
         let hand = p + Vec2::new(actor.aim.x, -actor.aim.y) * 23.0;
         c.circle(hand, 4.0, 0xf0c9a8);
+        if actor.spell == Spell::Fireball {
+            let frame = ((state.diagnostics.tick as f64 * state.tuning.tick as f64 * 24.0)
+                as usize
+                + actor.slot as usize * 17)
+                % ready_asset::FRAMES;
+            c.directed_clip(
+                hand,
+                1.0,
+                frame as f32 / (ready_asset::FRAMES - 1) as f32,
+                &READY_CLIP,
+                Vec2::X,
+            );
+        }
         for effect in &state.effects {
             if let EffectKind::FireballLaunch {
                 direction,
@@ -832,6 +854,38 @@ mod tests {
         snapshot.clashes[0].left = 0.0;
         assert_eq!(baseline, draw(&snapshot, Vec2::ZERO, true));
         assert!(snapshot.actors.iter().all(|a| a.actor.fire_hit_left == 0.0));
+    }
+
+    #[test]
+    fn ready_motes_follow_aim_animate_and_require_a_living_fireball_caster() {
+        let mut snapshot = Simulation::default().snapshot();
+        for (position, aim) in [
+            (Vec2::new(-220.0, -233.0), Vec2::X),
+            (Vec2::new(90.0, -100.0), Vec2::ONE.normalize()),
+        ] {
+            snapshot.actors[0].body.position = position;
+            snapshot.actors[0].actor.aim = aim;
+            let hand = screen(position + aim * 23.0);
+            let patch = |pixels: Vec<u32>| -> Vec<u32> {
+                let mut crop = Vec::new();
+                for y in hand.y as usize - 27..hand.y as usize + 27 {
+                    crop.extend_from_slice(
+                        &pixels[y * WIDTH + hand.x as usize - 27..y * WIDTH + hand.x as usize + 27],
+                    );
+                }
+                crop
+            };
+            let ready = patch(draw(&snapshot, Vec2::ZERO, true));
+            snapshot.diagnostics.tick += 30;
+            assert_ne!(ready, patch(draw(&snapshot, Vec2::ZERO, true)));
+            snapshot.actors[0].actor.spell = Spell::Gust;
+            assert_ne!(ready, patch(draw(&snapshot, Vec2::ZERO, true)));
+            snapshot.actors[0].actor.health = 0.0;
+            let defeated = patch(draw(&snapshot, Vec2::ZERO, true));
+            snapshot.actors[0].actor.spell = Spell::Fireball;
+            assert_eq!(defeated, patch(draw(&snapshot, Vec2::ZERO, true)));
+            snapshot.actors[0].actor.health = 100.0;
+        }
     }
 
     #[test]

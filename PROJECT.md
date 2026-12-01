@@ -2,14 +2,21 @@
 
 This file is updated as work progresses. Open it alongside the conversation to follow the build.
 
-## Current milestone: Fireball casting/launch baseline integrated, transition under review
+## Current milestone: Fireball casting/launch baseline accepted and integrated
 
-The missing casting/launch effect is now authored in the standalone Godot spell
-lab and integrated in the shared solo/LAN renderer. The first solid wedge was
-rejected as artificial. The user liked the revised organic sparks and requested
-that sparks gather from surrounding air into the mage's hand. The current 0.18s
-clip curls scattered motes inward, grows a bright core, then releases uneven
-flame lobes and short backward sparks. This latest transition awaits user review.
+The user chose to preserve instant casting and gather sparks while aiming.
+`fireball_ready.tscn` now brings irregular motes from nearby air into a tiny
+hand core while a living mage has Fireball selected. Each mote wanders, curls
+and accelerates differently. The core flickers with uneven overlapping rhythms.
+The four-second loop has 96 hard-alpha frames at 24 FPS, 64 x 56 pixels, pivot
+(32, 28), with a verified exact seam. Phase comes from authoritative tick time
+and player slot, so host/client presentation agrees without extra state.
+
+The separate 0.18s release starts from the prepared core and sends uneven
+flame lobes toward flight, shedding short cooling sparks. The initial wedge
+and compressed gathering were rejected as artificial. The latest aiming-time
+gather and release were accepted by the user as the baseline after in-game
+review. No charge or windup is added.
 
 `spell-godot.sh --play-launch` shows an isolated 4x effect beside immediate
 game-scale flight, with pause/replay, quarter speed and scrubbing. Sixteen hard-alpha
@@ -170,14 +177,14 @@ been removed. Art exploration proceeds alongside the pending network gate.
 | World-space aiming and spell switching | Implemented |
 | Fireball, explosions, damage, knockback | Implemented; regression tests pass |
 | Fireball flight artwork | Organic Godot animation finished; 96-frame export integrated in both desktop renderers; 1.25x gameplay scale |
-| Fireball casting/launch | Integrated 0.18s hand-local air-gathering/release baseline; latest transition awaits visual review |
+| Fireball casting/launch | Aiming-time air gathering + 0.18s instant-release baseline accepted after user review |
 | Fireball impact and hit feedback | Integrated baseline: fast burst, 1.10s residue and 0.65s player-attached flame/ember feedback; no burn damage |
 | Gust push and projectile return | Implemented; regression tests pass |
 | Gust knockback tuning | Fixed 850 launch, minimum 500 upward lift, 0.2s forced motion; 190-unit range |
 | Gust movement slow | In-range hits reduce run/dash speed and dash reach by 30% for 1 second; timer shown |
 | Defeat, protection and automatic respawn | Implemented; regression tests pass |
 | Offline desktop test window and basic HUD | Builds; CLI/render/input regressions pass; snapshot reviewed |
-| Full Bevy renderer adapter | Bevy 0.18.1 downloaded; build, sixteen adapter tests and strict Clippy pass |
+| Full Bevy renderer adapter | Bevy 0.18.1 downloaded; build, seventeen adapter tests and strict Clippy pass |
 | Bevy window startup | Running on NVIDIA GTX 1650 / Vulkan after graphics library fix |
 | Core baseline | Accepted by user after local playtesting; tuning retained |
 | Formatting and static checks | Pass: rustfmt, Clippy with warnings denied, shell syntax |
@@ -197,7 +204,7 @@ been removed. Art exploration proceeds alongside the pending network gate.
 ## Development projects
 
 - `projects/core-gameplay/` — active: movement, combat, collision and respawn.
-- `projects/art-animation/` — Fireball flight, casting/launch and impact/hit baselines integrated; transition review, character and map work remain.
+- `projects/art-animation/` — Fireball flight, casting/launch and impact/hit baselines integrated; character and map work remain.
 - `projects/multiplayer/` — implemented authoritative host, input transport and synchronization.
 - `projects/ui-audio/` — HUD, menus, feedback, audio and eventual touch controls.
 - `projects/mobile-builds/` — Android/iOS packaging, device testing and performance.
@@ -217,11 +224,11 @@ The existing Godot project remains available as a reference.
 
 ## Latest verification
 
-- 81 tests pass: 51 baseline gameplay, ten clash, two launch, five shared
-  input/clock and thirteen desktop CLI/render.
-- Sixteen additional full-Bevy adapter tests pass; its strict Clippy check and build pass.
+- 82 tests pass: 51 baseline gameplay, ten clash, two launch, five shared
+  input/clock and fourteen desktop CLI/render.
+- Seventeen additional full-Bevy adapter tests pass; its strict Clippy check and build pass.
 - Seventeen LAN tests pass, including eight real TCP loopback cases and stalled-input
-  handling. Total: 114 tests across core/harness, Bevy adapter and LAN package.
+  handling. Total: 116 tests across core/harness, Bevy adapter and LAN package.
 - Launch checks cover immediate spawn/nearby walls, cooldown/expiry, reflection,
   direction/pivot, moving caster attachment, defeat/respawn and host/client age
   and pixel agreement. Export checks cover hard alpha, borders and a blank ending.
@@ -253,8 +260,8 @@ The forward plan is in [ROADMAP.md](ROADMAP.md), from real Wi-Fi validation thro
 mobile controls, a polished combat slice, complete matches, expanded combat and
 release hardening. Each milestone has an explicit pass condition.
 
-Review the latest Fireball gathering-to-release transition in the Godot launch
-workshop and normal game; record feedback before calling the casting art final.
+The user accepted the Fireball aiming-gather and instant-release baseline.
+Retain it for further tuning; Gust artwork is the next available spell-art piece.
 Playtest clashes as part of normal solo/LAN combat and record tuning feedback.
 Gust artwork can follow. Flight and the impact/hit baseline remain available.
 

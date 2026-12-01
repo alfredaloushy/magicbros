@@ -53,10 +53,15 @@ prediction or lockstep claim. Bevy Entity values remain process-local.
   per confirmed Fireball cast, with 0.18s authoritative remaining time. Sample
   `fireball-launch-v1` once: sixteen 64 x 56 frames, pivot (28, 28), scale 1,
   rotate along cast aim. Attach to the current living matching-generation
-  caster at body position + cast direction * 23. Motes gather from nearby air,
-  feed the core and shed into the release. Do not delay projectile spawning,
+  caster at body position + cast direction * 23. The prepared core
+  sheds into the release. Do not delay projectile spawning,
   infer launch from existing shots, restart on receipt, or replay on reflection.
   Immediate surface hits can retain the cosmetic launch after the shot is gone.
+- While alive with Fireball selected, draw `fireball-ready-v1` at current hand
+  and aim: 96 looping frames, 64 x 56, pivot (32, 28), scale 1. Use
+  `(floor(tick * tuning.tick * 24) + slot * 17) % 96` for shared phase.
+  Nearby motes gather into a tiny pilot core while aiming, without a charge
+  requirement, extra network state or windup. Spawning remains on the cast tick.
 - Fireball impacts use `fireball-impact-v1`: 44 frames, 80 x 80, pivot (40, 40),
   source radius 32. Scale by the effect's actual blast radius / 32, normalize
   its authoritative lifetime and play once. The fast burst remains 0.28s;
@@ -138,8 +143,8 @@ world units and matches the art. Residue cannot apply later damage.
   Snapshot includes tuning so health-bar fractions and tick labels remain correct.
 - Show the temporary slow timer on affected actors and local HUD. The G key
   changes the practice dummy spell only; it is not a release gameplay control.
-- Opponent health is shown temporarily after damage (`health_reveal`); opponent
-  selected spells are not continuously exposed.
+- Opponent health is shown temporarily after damage (`health_reveal`). Fireball
+  hand motes now provide a visual cue when that spell is selected.
 - Future touch controls must output the same `PlayerCommand` in world coordinates.
 - Current effects/counters support simple visuals/debugging. Add stable event IDs
   or a per-tick event stream before audio, network replay or prediction to avoid

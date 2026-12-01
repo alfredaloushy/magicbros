@@ -22,6 +22,7 @@ From the repository root:
 ./projects/art-animation/spell-godot.sh --launch # edit the independent hand effect
 ./projects/art-animation/spell-godot.sh --play-launch # air gather / release / flight
 ./projects/art-animation/spell-godot.sh --export-launch # bake the hand clip
+./projects/art-animation/spell-godot.sh --export-ready # bake the aiming loop
 ./projects/art-animation/spell-godot.sh --capture-launch # GPU transition phases
 ```
 
@@ -98,21 +99,26 @@ checks. PNG/RGBA/JSON/Rust exports live under `../exports/spells/`.
 
 These are integrated baselines for further adjustment.
 
-## Casting and launch — integrated baseline under visual review
+## Casting and launch — accepted integrated baseline
 
-`fireball_launch.tscn` is a reusable hand-local effect independent of the wizard
-rig. Its 0.18s clip starts with scattered motes curling in from nearby air,
-feeding a growing bright core. Uneven flame lobes stretch toward the departing
-shot and break apart at different times; a few backward sparks cool away. The
-initial solid wedge was rejected as artificial. The user liked the revised
-sparks and requested the air-gathering transition. Further feedback asked for
-clearer inward gathering and a smoother handoff into flight. The latest revision
-uses brighter, varied incoming fragments and a moving, curling release core;
-its 0.18s transition awaits further review.
+`fireball_ready.tscn` gathers motes while a living mage aims with Fireball
+selected. The user chose this over a windup. Different particles wander, curl,
+and accelerate toward an irregular flickering core at the current hand/aim.
+The four-second loop exports 96 frames at 24 FPS, 64 x 56, pivot (32, 28), via
+`--export-ready`. Hard alpha, borders and the exact zero/four-second seam pass.
+Both renderers derive phase from authoritative tick time plus a player-slot
+offset, so LAN agrees without another state field. Gust selection or defeat
+hides the gathering. There is no charge requirement or gameplay delay.
+
+`fireball_launch.tscn` is the separate 0.18s release, independent of the wizard
+rig. It starts from the small prepared core, grows quickly, then curls uneven
+flame lobes toward the departing shot and sheds short cooling sparks. The
+initial wedge and compressed gathering were rejected as artificial. The latest
+aiming-to-release transition was accepted as the baseline after in-game review.
 
 `--play-launch` shows the isolated effect at 4x beside the existing flight at
 game scale. Space pauses, R replays, 1/2 select quarter/normal speed, and the
-slider scrubs from gathering through clean flight. This does not add a cast
+slider scrubs from aiming-time gathering through clean flight. This does not add a cast
 windup: the game still spawns and sweeps the projectile immediately.
 
 `--export-launch` uses the shared one-shot exporter: sixteen 64 x 56 frames,

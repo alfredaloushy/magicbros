@@ -98,7 +98,7 @@ protocol, verification and current latency/device limits. LAN simulation continu
 when unfocused, while local controls clear. R/T/G remain practice-only.
 
 **Build and startup verified:** Bevy 0.18.1 and its dependencies are downloaded
-and locked. The adapter compiles, its sixteen tests pass, and strict Clippy passes.
+and locked. The adapter compiles, its seventeen tests pass, and strict Clippy passes.
 It opened a window on NVIDIA GeForce GTX 1650 through Vulkan (driver 595.71.05).
 Wayland runtime loading avoids a build-time pkg-config requirement; the launcher
 adds installed Vulkan/OpenGL driver paths on NixOS. Human gameplay feel checks
@@ -143,13 +143,14 @@ with warm flash, little flame licks and clothing embers that follow movement.
 The effect refreshes on another hit and clears on defeat/respawn, without
 ongoing damage. LAN protocol v4 carries that authoritative feedback timer.
 
-Confirmed Fireball casts also emit a 0.18s hand effect: scattered nearby motes
-curl into a growing core, then uneven flame lobes and short sparks peel away.
+While aiming with Fireball selected, nearby motes wander and curl into a tiny
+hand core. The user chose this to preserve instant casting. Confirmed casts
+emit a separate 0.18s release with uneven flame lobes and short cooling sparks.
 It follows the living caster's current position along recorded cast aim and
 clears visually on expiry, defeat or respawn. Projectile spawning remains
 immediate at body center; reflection does not replay the release. LAN snapshots
 preserve effect age, including immediate wall hits where the shot is already
-gone. The latest transition is a baseline awaiting visual feedback; preview it
+gone. The user accepted this aiming-gather/instant-release baseline; preview it
 with `projects/art-animation/spell-godot.sh --play-launch` from the root.
 
 Simulation uses 120 ticks/second, world Y increases upward, and player collision
@@ -171,11 +172,11 @@ initialization/presentation failures and early interruption return a nonzero exi
 code. Minimized zero-size surfaces do not count as presented frames. The window
 runner limits redraws to approximately 60 Hz.
 
-All 81 tests pass: 51 gameplay cases, ten clash cases, two launch cases, five
-frame/input cases and thirteen desktop
+All 82 tests pass: 51 gameplay cases, ten clash cases, two launch cases, five
+frame/input cases and fourteen desktop
 CLI/render cases, including 12,000 simulation ticks of repeated combat. The
 desktop runner builds and produces a reviewed
-1280 × 720 snapshot. The full Bevy adapter also passes sixteen tests and strict
+1280 × 720 snapshot. The full Bevy adapter also passes seventeen tests and strict
 Clippy and launches successfully through approved desktop access. Ordinary
 sandbox execution still cannot access the display. Human playtesting is still
 required; automated tests and window startup do not establish gameplay feel.

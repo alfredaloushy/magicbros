@@ -6,18 +6,20 @@ map artwork remain pending.
 
 ## Current work
 
-### Fireball casting and launch — integrated baseline, visual review in progress
+### Fireball casting and launch — accepted and integrated baseline
 
 `spell-godot.sh --play-launch` shows an isolated 4x study alongside immediate
 game-scale flight, with pause, replay, slow motion and timeline scrubbing.
 Following feedback on the initial wedge shape, the 0.18s hand effect uses
-curled, independently fading flame lobes. Scattered air motes now gather into
-a growing core before the release sheds short backward sparks. It shares the
+curled, independently fading flame lobes. At the user's request, scattered air
+motes gather while aiming, feeding a tiny core before the instant release.
+The 96-frame ready loop has varied curls, acceleration and uneven flicker. It shares the
 accepted Fireball palette and hard-alpha pixel treatment. Sixteen exported frames
 are embedded in both desktop renderers, anchored to the current caster position.
 Solo and LAN use a host-created effect per confirmed cast; reflection does not
 replay it. Body-center projectile spawning and combat timing remain unchanged.
-The latest air-gathering transition awaits user review.
+The user accepted the aiming-time gathering and instant release as the baseline
+after reviewing the updated game.
 
 ### Fireball clash — accepted and integrated
 

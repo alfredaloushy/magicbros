@@ -21,28 +21,9 @@ func _draw() -> void:
 	var p := roundf(progress * (FRAME_COUNT - 1)) / float(FRAME_COUNT - 1)
 	if p >= 1.0:
 		return
-	# Loose heat motes gather from nearby air, on staggered curved paths rather
-	# than synchronized spokes. Draw them first so they disappear into the core.
 	var random := RandomNumberGenerator.new()
-	for i in 17:
-		random.seed = 17837 + i * 130363
-		var birth := random.randf_range(-0.04, 0.06)
-		var arrival := random.randf_range(0.20, 0.43)
-		var age := (p - birth) / (arrival - birth)
-		if age < 0.0 or age >= 1.0:
-			continue
-		var angle := random.randf_range(0.0, TAU)
-		var start := Vector2(cos(angle), sin(angle)) * random.randf_range(14.0, 22.0)
-		var tangent := Vector2(-sin(angle), cos(angle))
-		var travel := pow(age, 1.45)
-		var point := start * (1.0 - travel) + tangent * sin(age * PI) * random.randf_range(-3.6, 3.6)
-		var color: Color = PALETTE[3] if age < 0.35 else PALETTE[2] if age < 0.78 else PALETTE[1]
-		draw_rect(Rect2(point.floor(), Vector2.ONE), color)
-		if age < 0.85 and random.randf() < 0.60:
-			var fragment := point + start.normalized() * 1.5
-			draw_rect(Rect2(fragment.floor(), Vector2.ONE), PALETTE[3])
-	var growth := lerpf(0.22, 1.0, smoothstep(0.0, 0.30, p))
-	var release := maxf(0.0, (p - 0.22) / 0.78)
+	var growth := lerpf(0.45, 1.0, smoothstep(0.0, 0.14, p))
+	var release := maxf(0.0, (p - 0.10) / 0.90)
 	# A rounded bud sheds distinct curled lobes. Each has its own reach, bend
 	# and extinction time, so the silhouette opens holes instead of shrinking
 	# as one solid wedge. All deformation is continuous before pixel sampling.

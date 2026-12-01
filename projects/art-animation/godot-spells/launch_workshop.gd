@@ -1,16 +1,28 @@
 extends Node2D
 
-const CYCLE_SECONDS := 1.1
+const CYCLE_SECONDS := 2.3
+const AIM_SECONDS := 0.85
 var elapsed := 0.0
 var running := true
 var speed := 1.0
 var study: Node2D
 var launch: Node2D
 var flight: Node2D
+var ready_study: Node2D
+var ready_hand: Node2D
 var scrubber: HSlider
 var phase: Label
 
 func _ready() -> void:
+	ready_study = preload("res://fireball_ready.tscn").instantiate()
+	ready_study.position = Vector2(120, 115)
+	ready_study.scale = Vector2.ONE * 4.0
+	ready_study.animate = false
+	add_child(ready_study)
+	ready_hand = preload("res://fireball_ready.tscn").instantiate()
+	ready_hand.position = Vector2(283, 147)
+	ready_hand.animate = false
+	add_child(ready_hand)
 	study = preload("res://fireball_launch.tscn").instantiate()
 	study.position = Vector2(120, 115)
 	study.scale = Vector2.ONE * 4.0
@@ -31,7 +43,7 @@ func _ready() -> void:
 	scrubber = HSlider.new()
 	scrubber.position = Vector2(20, 235)
 	scrubber.size = Vector2(440, 10)
-	scrubber.max_value = 0.48
+	scrubber.max_value = AIM_SECONDS + 0.48
 	scrubber.step = 0.002
 	scrubber.value_changed.connect(_scrub)
 	add_child(scrubber)
@@ -49,15 +61,20 @@ func caption(text: String, at: Vector2, font_size: int = 8) -> Label:
 func _process(delta: float) -> void:
 	if running:
 		elapsed = fposmod(elapsed + delta * speed, CYCLE_SECONDS)
-	study.progress = elapsed / study.DURATION
+	var shot_age := elapsed - AIM_SECONDS
+	ready_study.progress = fposmod(elapsed, ready_study.DURATION) / ready_study.DURATION
+	ready_hand.progress = ready_study.progress
+	study.visible = shot_age >= 0.0
+	launch.visible = study.visible
+	study.progress = shot_age / study.DURATION
 	launch.progress = study.progress
 	# Match the game's center spawn and 650 units/s; the hand is 23 units out.
-	flight.position = Vector2(260.0 + elapsed * 650.0, 147)
-	flight.visible = elapsed > 0.035 and flight.position.x < 455.0
-	flight.elapsed = elapsed
+	flight.position = Vector2(260.0 + maxf(shot_age, 0.0) * 650.0, 147)
+	flight.visible = shot_age > 0.035 and flight.position.x < 455.0
+	flight.elapsed = maxf(shot_age, 0.0)
 	flight.queue_redraw()
-	scrubber.set_value_no_signal(minf(elapsed, 0.48))
-	phase.text = "%s / %.3fs / %.2fx" % ["GATHER" if elapsed < 0.075 else "RELEASE" if elapsed < study.DURATION else "FLIGHT" if elapsed < 0.3 else "REPLAY", elapsed, speed]
+	scrubber.set_value_no_signal(minf(elapsed, scrubber.max_value))
+	phase.text = "%s / %.3fs / %.2fx" % ["AIM / AIR GATHER" if shot_age < 0.0 else "INSTANT RELEASE" if shot_age < study.DURATION else "FLIGHT" if shot_age < 0.3 else "REPLAY", elapsed, speed]
 
 func _scrub(value: float) -> void:
 	running = false
