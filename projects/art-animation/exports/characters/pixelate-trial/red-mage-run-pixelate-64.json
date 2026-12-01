@@ -1,0 +1,348 @@
+{
+  "frames": [
+    {
+      "filename": "run-0",
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 80
+    },
+    {
+      "filename": "run-1",
+      "frame": {
+        "x": 64,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 80
+    },
+    {
+      "filename": "run-2",
+      "frame": {
+        "x": 128,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 70
+    },
+    {
+      "filename": "run-3",
+      "frame": {
+        "x": 192,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 90
+    },
+    {
+      "filename": "run-4",
+      "frame": {
+        "x": 256,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 80
+    },
+    {
+      "filename": "run-5",
+      "frame": {
+        "x": 320,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 80
+    },
+    {
+      "filename": "run-6",
+      "frame": {
+        "x": 384,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 70
+    },
+    {
+      "filename": "run-7",
+      "frame": {
+        "x": 448,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "duration": 90
+    }
+  ],
+  "meta": {
+    "image": "red-mage-run-pixelate-64.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 512,
+      "h": 64
+    },
+    "scale": "1",
+    "frameTags": [
+      {
+        "name": "run",
+        "from": 0,
+        "to": 7,
+        "direction": "forward"
+      }
+    ],
+    "slices": [
+      {
+        "name": "feet",
+        "keys": [
+          {
+            "frame": 0,
+            "bounds": {
+              "x": 0,
+              "y": 0,
+              "w": 64,
+              "h": 64
+            },
+            "pivot": {
+              "x": 34.5,
+              "y": 53.5
+            }
+          }
+        ]
+      }
+    ],
+    "pixelate": {
+      "revision": "e8525a28dd6da71fc21aed47d82f9737e5f16fe4",
+      "palette": [
+        [
+          23,
+          10,
+          14
+        ],
+        [
+          163,
+          29,
+          49
+        ],
+        [
+          139,
+          96,
+          74
+        ],
+        [
+          253,
+          218,
+          155
+        ],
+        [
+          59,
+          24,
+          31
+        ],
+        [
+          253,
+          203,
+          45
+        ],
+        [
+          207,
+          42,
+          59
+        ],
+        [
+          114,
+          18,
+          41
+        ],
+        [
+          245,
+          170,
+          92
+        ],
+        [
+          211,
+          93,
+          51
+        ],
+        [
+          167,
+          150,
+          88
+        ],
+        [
+          107,
+          54,
+          43
+        ],
+        [
+          75,
+          41,
+          42
+        ],
+        [
+          163,
+          139,
+          55
+        ],
+        [
+          203,
+          170,
+          133
+        ],
+        [
+          222,
+          118,
+          72
+        ],
+        [
+          158,
+          77,
+          48
+        ],
+        [
+          59,
+          39,
+          44
+        ],
+        [
+          246,
+          157,
+          53
+        ],
+        [
+          252,
+          214,
+          89
+        ],
+        [
+          81,
+          31,
+          29
+        ],
+        [
+          39,
+          13,
+          19
+        ],
+        [
+          87,
+          65,
+          72
+        ],
+        [
+          83,
+          62,
+          68
+        ]
+      ],
+      "source": "../red-mage-run-v1.png",
+      "sourceFrameSize": {
+        "w": 128,
+        "h": 128
+      },
+      "note": "Fixed full-frame grid; inherited feet pivot scaled without per-frame recentering. Draft, awaiting visual review."
+    }
+  }
+}
