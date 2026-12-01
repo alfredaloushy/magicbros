@@ -38,6 +38,10 @@ See the [core README](projects/core-gameplay/README.md) for controls, limitation
 and separate Bevy adapter checks. Follow [PLAYTEST.md](projects/core-gameplay/PLAYTEST.md)
 for manual validation.
 
+Optional solo idea test: `./projects/core-gameplay/run.sh --bevy --fireball-clash`.
+Two colliding Fireballs produce a burst, smaller visual Fireballs and a shockwave.
+F6 toggles the trial. It is off by default and is not a final combat decision.
+
 For multiplayer, start these in separate terminals from the repository root:
 
 ```sh

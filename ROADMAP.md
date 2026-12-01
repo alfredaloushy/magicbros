@@ -160,3 +160,7 @@ and clothing embers that follow the player; those are ready for playtesting.
 Choose casting/launch or Gust for the next spell-art milestone. Character work
 remains set aside. The user paused milestone 1's physical Wi-Fi test until a
 second computer is ready; its pass condition remains pending.
+
+A separate optional solo experiment now tests Fireball-on-Fireball clashes,
+mini-Fireball visuals and a shockwave. It remains disabled by default and does
+not change the accepted baseline or LAN behavior until a later user decision.

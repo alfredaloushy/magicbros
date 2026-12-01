@@ -1,0 +1,16 @@
+[gd_scene load_steps=4 format=3]
+[ext_resource type="Script" path="res://clash_workshop.gd" id="1"]
+[ext_resource type="PackedScene" path="res://fireball.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://fireball_clash.tscn" id="3"]
+
+[node name="ClashWorkshop" type="Node2D"]
+script = ExtResource("1")
+
+[node name="Left" parent="." instance=ExtResource("2")]
+
+[node name="Right" parent="." instance=ExtResource("2")]
+rotation = 3.1415927
+
+[node name="Clash" parent="." instance=ExtResource("3")]
+position = Vector2(240, 142)
+scale = Vector2(0.70, 0.70)

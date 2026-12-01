@@ -2,7 +2,32 @@
 
 This file is updated as work progresses. Open it alongside the conversation to follow the build.
 
-## Current milestone: Fireball impact, organic residue and attached player embers
+## Current experiment: two Fireballs clash, scatter smaller Fireballs and a shockwave
+
+The user proposed this as an idea to test, explicitly not final, and clarified
+that the trigger is two Fireballs colliding with each other. The first version
+is an optional solo trial: the two original shots cancel, with the existing
+burst, twelve outgoing mini-Fireballs and a 0.35s pressure wave. The user liked
+the visual result and requested half-Fireball damage from the wave. It now
+deals one `fire_damage * 0.5` hit per reached player, including both casters
+(12.5 HP by default), with normal protection and no push/self-damage reduction.
+Mini-Fireballs remain visual and do not recursively create more Fireballs.
+Normal wall/player impacts retain the existing baseline.
+
+Launch `projects/core-gameplay/run.sh --bevy --fireball-clash`; the dummy starts
+firing, and F6 toggles the idea for comparison. The mode is disabled by default,
+persists across practice reset and is excluded from LAN sessions/wire state.
+The Godot source is isolated in `fireball_clash.tscn`, with `--play-clash` for
+the two-shot preview and separate `--export-clash` wave assets.
+
+Swept relative-motion collision tests pass, including fast crossings, near
+misses, prior wall/player hits, simultaneous contacts and expiry. Baseline
+regressions, experiment cleanup/CLI guards, Godot export and three GPU review
+captures pass. The experimental game is open for human testing; visual/gameplay
+acceptance and further tuning remain open. New tests cover once-only half damage,
+both casters, protection, the exact radius boundary and disabling pending waves.
+
+### Previous baseline: Fireball impact, organic residue and attached player embers
 
 The user accepted the clean explosion baseline, then requested residue embers
 and a fire-specific hit cue, with embers remaining on the player during movement.
@@ -128,7 +153,7 @@ been removed. Art exploration proceeds alongside the pending network gate.
 | Gust movement slow | In-range hits reduce run/dash speed and dash reach by 30% for 1 second; timer shown |
 | Defeat, protection and automatic respawn | Implemented; regression tests pass |
 | Offline desktop test window and basic HUD | Builds; CLI/render/input regressions pass; snapshot reviewed |
-| Full Bevy renderer adapter | Bevy 0.18.1 downloaded; build, ten adapter tests and strict Clippy pass |
+| Full Bevy renderer adapter | Bevy 0.18.1 downloaded; build, twelve adapter tests and strict Clippy pass |
 | Bevy window startup | Running on NVIDIA GTX 1650 / Vulkan after graphics library fix |
 | Core baseline | Accepted by user after local playtesting; tuning retained |
 | Formatting and static checks | Pass: rustfmt, Clippy with warnings denied, shell syntax |
@@ -168,10 +193,11 @@ The existing Godot project remains available as a reference.
 
 ## Latest verification
 
-- 66 tests pass: 51 gameplay, five shared input/clock, ten desktop CLI/render.
-- Ten additional full-Bevy adapter tests pass; its strict Clippy check and build pass.
-- Fourteen LAN tests pass, including six real TCP loopback cases and stalled-input
-  handling. Total: 90 tests across core/harness, Bevy adapter and LAN package.
+- 77 tests pass: 51 baseline gameplay, ten experimental clash, five shared
+  input/clock and eleven desktop CLI/render.
+- Twelve additional full-Bevy adapter tests pass; its strict Clippy check and build pass.
+- Fifteen LAN tests pass, including six real TCP loopback cases and stalled-input
+  handling. Total: 104 tests across core/harness, Bevy adapter and LAN package.
 - Godot export verifies 96 transparent frames, clear borders, a bright fixed
   pivot and identical zero/eight-second poses. Fireball render tests cover
   aiming/pivots, animation, returns and identical LAN-converted presentation.
@@ -200,9 +226,9 @@ The forward plan is in [ROADMAP.md](ROADMAP.md), from real Wi-Fi validation thro
 mobile controls, a polished combat slice, complete matches, expanded combat and
 release hardening. Each milestone has an explicit pass condition.
 
-Playtest the impact/residue and player-attached ember baseline, then refine from
-the user's feedback. Fireball casting/launch or Gust can follow next. Flight
-remains finished and integrated at the requested larger gameplay scale.
+Test the optional Fireball-on-Fireball clash, compare with F6 and record the
+user's feedback before changing the baseline. Fireball casting/launch or Gust
+can follow next. Flight and the impact/hit baseline remain available.
 
 Character work is set aside for now. Its next steps remain: review the
 original-reference mage in the Godot workshop. Compare the

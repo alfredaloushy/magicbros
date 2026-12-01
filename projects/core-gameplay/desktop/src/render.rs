@@ -4,6 +4,13 @@ use std::{
     io::{self, Write},
 };
 use wild_magic_core::model::{EffectKind, Snapshot, Spell};
+use wild_magic_core::{
+    clash::{
+        CLASH_FRAGMENT_COUNT, CLASH_VISUAL_TIME, Clash, SHOCKWAVE_RADIUS, SHOCKWAVE_SECONDS,
+        fragment,
+    },
+    collision::segment_box,
+};
 
 #[path = "../../../art-animation/exports/spells/fireball-flight-v1.rs"]
 mod fireball_asset;
@@ -11,6 +18,8 @@ mod fireball_asset;
 mod hit_asset;
 #[path = "../../../art-animation/exports/spells/fireball-impact-v1.rs"]
 mod impact_asset;
+#[path = "../../../art-animation/exports/spells/fireball-clash-wave-v1.rs"]
+mod wave_asset;
 
 pub const WIDTH: usize = 1280;
 pub const HEIGHT: usize = 720;
@@ -41,6 +50,13 @@ const HIT_CLIP: EffectClip = EffectClip {
     columns: hit_asset::COLUMNS,
     frames: hit_asset::FRAMES,
     pixels: hit_asset::PIXELS,
+};
+const WAVE_CLIP: EffectClip = EffectClip {
+    size: [wave_asset::WIDTH, wave_asset::HEIGHT],
+    pivot: [wave_asset::PIVOT_X, wave_asset::PIVOT_Y],
+    columns: wave_asset::COLUMNS,
+    frames: wave_asset::FRAMES,
+    pixels: wave_asset::PIXELS,
 };
 
 pub fn screen_to_world(p: Vec2) -> Vec2 {
@@ -152,7 +168,18 @@ impl Canvas {
         }
     }
     fn fireball(&mut self, center: Vec2, velocity: Vec2, frame: usize, reflected: bool) {
+        self.fireball_sized(center, velocity, frame, reflected, 1.0);
+    }
+    fn fireball_sized(
+        &mut self,
+        center: Vec2,
+        velocity: Vec2,
+        frame: usize,
+        reflected: bool,
+        size: f32,
+    ) {
         use fireball_asset as art;
+        let scale = art::WORLD_SCALE * size;
         let mut forward = Vec2::new(velocity.x, -velocity.y).normalize_or_zero();
         if forward == Vec2::ZERO {
             forward = Vec2::X;
@@ -166,7 +193,7 @@ impl Canvas {
             Vec2::new(art::WIDTH as f32, art::HEIGHT as f32) - pivot,
         ];
         let (min, max) = corners
-            .map(|p| center + (forward * p.x + across * p.y) * art::WORLD_SCALE)
+            .map(|p| center + (forward * p.x + across * p.y) * scale)
             .into_iter()
             .fold(
                 (Vec2::splat(f32::INFINITY), Vec2::splat(f32::NEG_INFINITY)),
@@ -181,8 +208,7 @@ impl Canvas {
         for y in (min.y.floor() as i32).max(0)..(max.y.ceil() as i32).min(HEIGHT as i32) {
             for x in (min.x.floor() as i32).max(0)..(max.x.ceil() as i32).min(WIDTH as i32) {
                 let delta = Vec2::new(x as f32 + 0.5, y as f32 + 0.5) - center;
-                let source =
-                    Vec2::new(delta.dot(forward), delta.dot(across)) / art::WORLD_SCALE + pivot;
+                let source = Vec2::new(delta.dot(forward), delta.dot(across)) / scale + pivot;
                 if !(0.0..art::WIDTH as f32).contains(&source.x)
                     || !(0.0..art::HEIGHT as f32).contains(&source.y)
                 {
@@ -201,7 +227,7 @@ impl Canvas {
             }
         }
         if reflected {
-            self.ring(center, 10.0 * art::WORLD_SCALE, 1.0, GUST);
+            self.ring(center, 10.0 * scale, 1.0, GUST);
         }
     }
     fn impact(&mut self, center: Vec2, radius: f32, progress: f32) {
@@ -211,6 +237,36 @@ impl Canvas {
             progress,
             &IMPACT_CLIP,
         );
+    }
+    fn clash(&mut self, clash: &Clash, state: &Snapshot) {
+        let age = (CLASH_VISUAL_TIME - clash.left).max(0.0);
+        let center = screen(clash.position);
+        self.impact(center, state.tuning.fire_radius, age / CLASH_VISUAL_TIME);
+        self.effect_clip(
+            center,
+            SHOCKWAVE_RADIUS / wave_asset::REFERENCE_RADIUS,
+            age / SHOCKWAVE_SECONDS,
+            &WAVE_CLIP,
+        );
+        for index in 0..CLASH_FRAGMENT_COUNT {
+            let Some((offset, direction, size)) = fragment(index, clash.seed, age) else {
+                continue;
+            };
+            let position = clash.position + offset;
+            if state.platforms.iter().any(|p| {
+                segment_box(
+                    clash.position,
+                    position,
+                    p.center,
+                    p.half + Vec2::splat(3.0),
+                )
+                .is_some()
+            }) {
+                continue;
+            }
+            let frame = (age * fireball_asset::FPS as f32) as usize + index * 2;
+            self.fireball_sized(screen(position), direction, frame, false, size);
+        }
     }
     fn effect_clip(&mut self, center: Vec2, scale: f32, progress: f32, art: &EffectClip) {
         if !scale.is_finite() || scale <= 0.0 || !progress.is_finite() {
@@ -303,6 +359,9 @@ pub fn draw_session(
     }
     c.text(44, 154, "01 / MOVEMENT + QUICK CASTS", 2, 0x54506c);
     c.text(44, 178, "DESKTOP TEST ARENA", 1, 0x54506c);
+    if state.clash_experiment {
+        c.text(44, 200, "EXPERIMENT: FIREBALL CLASH  [F6]", 1, FIRE);
+    }
 
     // Blast art sits behind solid terrain, so ground and wall hits do not draw
     // flame over the platform face. Actors/HUD remain readable in front of it.
@@ -314,6 +373,9 @@ pub fn draw_session(
                 1.0 - effect.left / effect.duration,
             );
         }
+    }
+    for clash in &state.clashes {
+        c.clash(clash, state);
     }
     // Arena and actor geometry remains placeholder art, independent of collision.
     for p in &state.platforms {
@@ -500,7 +562,7 @@ pub fn draw_session(
     } else {
         GUST
     };
-    c.text(34, 83, &format!("HP {:03.0}", local.health), 2, BLUE);
+    c.text(34, 83, &format!("HP {:05.1}", local.health), 2, BLUE);
     c.text(
         180,
         83,
@@ -594,7 +656,7 @@ pub fn draw_session(
     c.text(
         32,
         698,
-        if practice { "1/2 SELECT SPELL   Q/RIGHT CLICK SWITCH   T DUMMY FIRE   G DUMMY SPELL   R RESET   ESC QUIT" }
+        if practice { "1/2 SELECT SPELL   Q/RIGHT CLICK SWITCH   T DUMMY FIRE   G DUMMY SPELL   F6 CLASH TEST   R RESET   ESC QUIT" }
         else { "1/2 SELECT SPELL   Q/RIGHT CLICK SWITCH   ESC LEAVE SESSION   HOST RESOLVES ALL COMBAT" },
         1,
         MUTED,
@@ -704,6 +766,25 @@ mod tests {
         let mut snapshot = Simulation::default().snapshot();
         snapshot.actors.retain(|actor| actor.actor.slot != 0);
         assert_eq!(draw(&snapshot, Vec2::ZERO, true).len(), WIDTH * HEIGHT);
+    }
+
+    #[test]
+    fn clash_preview_draws_then_finishes_without_stale_fireballs_or_wave() {
+        let mut snapshot = Simulation::default().snapshot();
+        snapshot.clash_experiment = true;
+        let baseline = draw(&snapshot, Vec2::ZERO, true);
+        let mut clash = Clash::new(Vec2::ZERO, 33);
+        clash.left -= 0.14;
+        snapshot.clashes.push(clash);
+        let burst = draw(&snapshot, Vec2::ZERO, true);
+        assert_ne!(baseline, burst);
+        snapshot.clashes[0].left = CLASH_VISUAL_TIME - 0.40;
+        let fragments = draw(&snapshot, Vec2::ZERO, true);
+        assert_ne!(burst, fragments);
+        assert_ne!(baseline, fragments);
+        snapshot.clashes[0].left = 0.0;
+        assert_eq!(baseline, draw(&snapshot, Vec2::ZERO, true));
+        assert!(snapshot.actors.iter().all(|a| a.actor.fire_hit_left == 0.0));
     }
 
     #[test]

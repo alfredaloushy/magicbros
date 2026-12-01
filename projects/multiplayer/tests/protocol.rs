@@ -10,6 +10,21 @@ use wild_magic_lan::{
 };
 
 #[test]
+fn clash_experiment_is_explicit_in_practice_and_excluded_from_lan_frames() {
+    let mut session = wild_magic_lan::Session::new(Mode::Practice).unwrap();
+    assert!(!session.view().clash_experiment);
+    assert!(session.set_fireball_clash_experiment(true));
+    session.reset_practice();
+    assert!(session.view().clash_experiment);
+    assert!(session.view().clashes.is_empty());
+    let network_view = Frame::from_snapshot(session.view(), 0).view();
+    assert!(!network_view.clash_experiment);
+    assert!(network_view.clashes.is_empty());
+    session.set_fireball_clash_experiment(false);
+    assert!(!session.view().clash_experiment);
+}
+
+#[test]
 fn remote_edges_are_consumed_once_and_held_movement_persists() {
     let mut remote = RemoteControls::default();
     remote.receive(

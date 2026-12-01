@@ -128,6 +128,8 @@ impl Frame {
             platforms: self.platforms.clone(),
             effects: self.effects.clone(),
             diagnostics: self.diagnostics.clone(),
+            clash_experiment: false,
+            clashes: Vec::new(),
         }
     }
 }

@@ -98,11 +98,34 @@ protocol, verification and current latency/device limits. LAN simulation continu
 when unfocused, while local controls clear. R/T/G remain practice-only.
 
 **Build and startup verified:** Bevy 0.18.1 and its dependencies are downloaded
-and locked. The adapter compiles, its ten tests pass, and strict Clippy passes.
+and locked. The adapter compiles, its twelve tests pass, and strict Clippy passes.
 It opened a window on NVIDIA GeForce GTX 1650 through Vulkan (driver 595.71.05).
 Wayland runtime loading avoids a build-time pkg-config requirement; the launcher
 adds installed Vulkan/OpenGL driver paths on NixOS. Human gameplay feel checks
 remain pending. The package stays separate from the offline test workspace.
+
+## Optional Fireball-clash experiment
+
+This is a provisional solo test, disabled by default:
+
+```sh
+./run.sh --bevy --fireball-clash
+```
+
+The launcher enables dummy firing. Aim at the dummy and hold F/click to meet
+its incoming Fireballs. Two shots that touch cancel each other, producing a
+central burst, twelve smaller visual Fireballs and an expanding pressure wave.
+The expanding 128-unit shockwave deals half the tuned Fireball damage once to
+each player it reaches: 12.5 with the current 25-damage Fireball, including both
+casters. Normal spawn protection applies; there is no extra self-damage reduction
+or push. The smaller Fireballs are visual only and do not spawn further clashes.
+Ordinary wall/player impacts keep the existing baseline. HP displays one decimal
+place so half-damage hits are visible.
+
+F6 toggles the experiment in practice (also available in the offline window).
+R resets the arena while preserving the selected mode; T re-enables dummy fire
+after reset. The CLI flag is rejected for LAN sessions. The experiment is not
+an accepted combat change and is intentionally absent from network state.
 
 ## Organization
 
@@ -147,10 +170,11 @@ initialization/presentation failures and early interruption return a nonzero exi
 code. Minimized zero-size surfaces do not count as presented frames. The window
 runner limits redraws to approximately 60 Hz.
 
-All 66 tests pass: 51 gameplay cases, five frame/input cases and ten desktop
+All 77 tests pass: 51 gameplay cases, ten experimental-clash cases, five
+frame/input cases and eleven desktop
 CLI/render cases, including 12,000 simulation ticks of repeated combat. The
 desktop runner builds and produces a reviewed
-1280 × 720 snapshot. The full Bevy adapter also passes ten tests and strict
+1280 × 720 snapshot. The full Bevy adapter also passes twelve tests and strict
 Clippy and launches successfully through approved desktop access. Ordinary
 sandbox execution still cannot access the display. Human playtesting is still
 required; automated tests and window startup do not establish gameplay feel.

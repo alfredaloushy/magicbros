@@ -173,7 +173,18 @@ impl Session {
 
     pub fn reset_practice(&mut self) {
         if self.practice {
+            let clash_experiment = self.view.clash_experiment;
             *self = Self::new(Mode::Practice).unwrap();
+            self.set_fireball_clash_experiment(clash_experiment);
+        }
+    }
+    pub fn set_fireball_clash_experiment(&mut self, enabled: bool) -> bool {
+        if let State::Practice(simulation) = &mut self.state {
+            simulation.set_fireball_clash_experiment(enabled);
+            self.view = simulation.snapshot();
+            true
+        } else {
+            false
         }
     }
     pub fn toggle_dummy(&mut self) {

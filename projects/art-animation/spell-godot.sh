@@ -12,5 +12,9 @@ case "${1:---editor}" in
   --play-impact) exec "$spell_godot" --audio-driver Dummy --path "$spell_root/godot-spells" res://impact_workshop.tscn ;;
   --export-impact) exec "$spell_godot" --audio-driver Dummy --path "$spell_root/godot-spells" --script res://export_impact.gd ;;
   --capture-impact) exec "$spell_godot" --audio-driver Dummy --path "$spell_root/godot-spells" --script res://capture_impact.gd ;;
-  *) echo 'Usage: spell-godot.sh [--editor|--play|--check|--capture|--export|--impact|--play-impact|--export-impact|--capture-impact]' >&2; exit 2 ;;
+  --clash) exec "$spell_godot" --editor --audio-driver Dummy --path "$spell_root/godot-spells" res://fireball_clash.tscn ;;
+  --play-clash) exec "$spell_godot" --audio-driver Dummy --path "$spell_root/godot-spells" res://clash_workshop.tscn ;;
+  --export-clash) exec "$spell_godot" --audio-driver Dummy --path "$spell_root/godot-spells" --script res://export_impact.gd -- --clash ;;
+  --capture-clash) exec "$spell_godot" --audio-driver Dummy --path "$spell_root/godot-spells" --script res://capture_clash.gd ;;
+  *) echo 'Usage: spell-godot.sh [--editor|--play|--check|--capture|--export|--impact|--play-impact|--export-impact|--capture-impact|--clash|--play-clash|--export-clash|--capture-clash]' >&2; exit 2 ;;
 esac

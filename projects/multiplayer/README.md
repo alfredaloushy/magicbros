@@ -65,7 +65,7 @@ See [PROTOCOL.md](PROTOCOL.md) for packet and lifecycle details.
 ./projects/multiplayer/check.sh
 ```
 
-Formatting, fourteen tests and strict Clippy pass. Six tests use real loopback
+Formatting, fifteen tests and strict Clippy pass. Six tests use real loopback
 TCP sockets and need network execution permission in managed environments. They
 verify movement, snapshot agreement, Fireball damage/defeat/respawn, Gust launch/
 slow/returns, focus behavior, disconnects, third-player rejection, protocol mismatch

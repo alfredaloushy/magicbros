@@ -36,27 +36,30 @@ type LabView<'w, 's> = (
 );
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let mut args: Vec<_> = std::env::args().skip(1).collect();
-    let capture = args.iter().any(|a| a == "--capture");
-    args.retain(|a| a != "--capture");
+    let args: Vec<_> = std::env::args().skip(1).collect();
     if args.iter().any(|a| a == "--help" || a == "-h") {
         println!(
-            "Wild Magic Academy\n\nSolo practice: ./run.sh --bevy\nHost: ./run.sh --bevy --host [IP:PORT]\nJoin: ./run.sh --bevy --join HOST_IP[:PORT]\nDefault TCP port: 24560\nLAN gameplay continues when unfocused; your controls are cleared."
+            "Wild Magic Academy\n\nSolo practice: ./run.sh --bevy\nHost: ./run.sh --bevy --host [IP:PORT]\nJoin: ./run.sh --bevy --join HOST_IP[:PORT]\nPractice experiment: --fireball-clash (F6 toggles; half-damage wave, visual mini-fireballs).\nDefault TCP port: 24560\nLAN gameplay continues when unfocused; your controls are cleared."
         );
         return Ok(());
     }
-    let mode = Mode::parse(args)?;
+    let (mode, capture, clash_experiment) = parse_launch(args)?;
     let capture_name = match mode {
         Mode::Practice => "practice",
         Mode::Host(_) => "host",
         Mode::Join(_) => "client",
     };
     let title = match mode {
+        Mode::Practice if clash_experiment => "Fireball Clash Experiment",
         Mode::Practice => "Core Gameplay Lab",
         Mode::Host(_) => "LAN Host / Player 1",
         Mode::Join(_) => "LAN Client / Player 2",
     };
-    let session = Session::new(mode)?;
+    let mut session = Session::new(mode)?;
+    if clash_experiment {
+        session.set_fireball_clash_experiment(true);
+        session.toggle_dummy();
+    }
     println!("{}", session.status());
     App::new()
         .add_plugins(
@@ -97,6 +100,17 @@ fn capture_window(mut capture: ResMut<Capture>, lab: Res<Lab>, mut commands: Com
             .spawn(Screenshot::primary_window())
             .observe(save_to_disk(path));
     }
+}
+
+fn parse_launch(mut args: Vec<String>) -> Result<(Mode, bool, bool), String> {
+    let capture = args.iter().any(|a| a == "--capture");
+    let clash = args.iter().any(|a| a == "--fireball-clash");
+    args.retain(|a| a != "--capture" && a != "--fireball-clash");
+    let mode = Mode::parse(args)?;
+    if clash && mode != Mode::Practice {
+        return Err("--fireball-clash is an optional solo-practice experiment".into());
+    }
+    Ok((mode, capture, clash))
 }
 
 fn setup(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
@@ -154,6 +168,10 @@ fn update(
         if keys.just_pressed(KeyCode::KeyG) {
             lab.session.toggle_dummy_spell();
         }
+        if keys.just_pressed(KeyCode::F6) {
+            let enabled = !lab.session.view().clash_experiment;
+            lab.session.set_fireball_clash_experiment(enabled);
+        }
         if let Some(cursor) = window.cursor_position()
             && let Ok(world) = camera.0.viewport_to_world_2d(camera.1, cursor)
         {
@@ -208,6 +226,21 @@ mod tests {
     use super::*;
     use wild_magic_core::{Simulation, model::PlayerCommand};
     use wild_magic_lan::protocol::Frame;
+
+    #[test]
+    fn clash_launch_is_explicit_and_rejects_lan_modes() {
+        let args = |values: &[&str]| values.iter().map(|s| s.to_string()).collect();
+        assert_eq!(
+            parse_launch(args(&[])).unwrap(),
+            (Mode::Practice, false, false)
+        );
+        assert_eq!(
+            parse_launch(args(&["--fireball-clash", "--capture"])).unwrap(),
+            (Mode::Practice, true, true)
+        );
+        assert!(parse_launch(args(&["--fireball-clash", "--host"])).is_err());
+        assert!(parse_launch(args(&["--fireball-clash", "--join", "127.0.0.1"])).is_err());
+    }
 
     #[test]
     fn fireball_presentation_matches_the_authoritative_snapshot_after_lan_conversion() {

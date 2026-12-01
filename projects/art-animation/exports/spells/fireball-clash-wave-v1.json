@@ -1,0 +1,22 @@
+{
+	"columns": 4,
+	"duration_seconds": 0.35,
+	"experimental": true,
+	"format": "RGBA8",
+	"frame_height": 144,
+	"frame_width": 144,
+	"frames": 20,
+	"height": 720,
+	"image": "fireball-clash-wave-v1.png",
+	"loop": false,
+	"pivot": {
+		"x": 72,
+		"y": 72
+	},
+	"pixels": "fireball-clash-wave-v1.rgba",
+	"reference_radius": 64.0,
+	"scale": "128 world-unit visual reach / reference_radius.",
+	"source": "../../godot-spells/fireball_clash_wave.tscn",
+	"timing": "Normalize authoritative effect elapsed time to the clip; never wrap.",
+	"width": 576
+}

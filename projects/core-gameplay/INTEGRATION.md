@@ -92,6 +92,17 @@ prediction or lockstep claim. Bevy Entity values remain process-local.
 
 ## Multiplayer
 
+The optional Fireball-clash trial is local to practice. `Snapshot.clashes` and
+`clash_experiment` expose its cosmetic state to the local renderer; the LAN DTO
+deliberately excludes both and received views default them to empty/false.
+`Session` rejects enabling it outside practice, and the Bevy CLI rejects combining
+`--fireball-clash` with host/join. No protocol-version change is needed for this
+local experiment. Its smaller Fireballs are visual; the expanding pressure wave
+deals `fire_damage * 0.5` once per reached actor, including both casters, without
+knockback or self-damage reduction. Normal protection blocks it. The 0.35s
+expansion follows the same radius curve as the art, reaching 128 world units.
+Each clash tracks consumed actor contacts so lingering residue cannot re-hit.
+
 - Implemented in `projects/multiplayer`: one authoritative host and one client;
   host or client departure ends the prototype session.
 - Player slots, monotonic projectile IDs, input sequence acknowledgements and
