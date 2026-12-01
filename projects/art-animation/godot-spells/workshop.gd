@@ -7,6 +7,7 @@ var travel_time: float = 0.0
 @onready var flight: Node2D = $Flight
 
 func _ready() -> void:
+	flight.scale = Vector2.ONE * preload("res://fireball.gd").WORLD_SCALE
 	var title := Label.new()
 	title.text = "FIREBALL / FLIGHT STUDY 01"
 	title.position = Vector2(20, 12)

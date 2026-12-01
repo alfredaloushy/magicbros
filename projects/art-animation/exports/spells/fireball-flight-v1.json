@@ -1,0 +1,21 @@
+{
+	"columns": 12,
+	"duration_seconds": 8.0,
+	"facing": "right",
+	"format": "RGBA8",
+	"fps": 12,
+	"frame_height": 48,
+	"frame_width": 64,
+	"frames": 96,
+	"height": 384,
+	"image": "fireball-flight-v1.png",
+	"loop_seam_verified": true,
+	"pivot": {
+		"x": 40,
+		"y": 24
+	},
+	"pixels": "fireball-flight-v1.rgba",
+	"source": "../../godot-spells/fireball.tscn",
+	"width": 768,
+	"world_units_per_pixel": 1.25
+}

@@ -2,7 +2,8 @@
 
 A fixed-step Bevy ECS 0.18.1 simulation with a local player and a training opponent.
 Run, double jump, directional dash, aim, switch between Fireball/Gust, take damage,
-and automatically respawn. Placeholder geometry keeps the focus on gameplay.
+and automatically respawn. Fireball uses the finished Godot-authored pixel
+flight animation; characters, arena and impacts still use placeholder art.
 
 ![Core lab placeholder preview](preview.png)
 
@@ -81,8 +82,9 @@ Compilation, adapter tests and Clippy must pass before it opens the game. Follow
 `PLAYTEST.md` in the window and record the observed results separately.
 
 `bevy-desktop/` is a separate Cargo package pinned to Bevy 0.18.1. It drives the
-same core and uploads the placeholder preview into a Bevy sprite. This is an
-intermediate adapter, not the final sprite/animation implementation.
+same core and uploads the shared arena/HUD preview into a Bevy sprite. That
+preview now includes the finished Fireball animation. Moving the whole scene
+to native Bevy sprites remains a later renderer milestone.
 
 ```sh
 ./run.sh --bevy
@@ -95,7 +97,7 @@ protocol, verification and current latency/device limits. LAN simulation continu
 when unfocused, while local controls clear. R/T/G remain practice-only.
 
 **Build and startup verified:** Bevy 0.18.1 and its dependencies are downloaded
-and locked. The adapter compiles, its three tests pass, and strict Clippy passes.
+and locked. The adapter compiles, its six tests pass, and strict Clippy passes.
 It opened a window on NVIDIA GeForce GTX 1650 through Vulkan (driver 595.71.05).
 Wayland runtime loading avoids a build-time pkg-config requirement; the launcher
 adds installed Vulkan/OpenGL driver paths on NixOS. Human gameplay feel checks
@@ -113,6 +115,12 @@ remain pending. The package stays separate from the offline test workspace.
 - `desktop/`: offline window/input adapter and disposable placeholder drawing.
 - `bevy-desktop/`: compiled and startup-verified full Bevy window/renderer adapter.
 - `tests/gameplay.rs`: behavioral regression and combat soak tests.
+
+The [Godot spell lab](../art-animation/godot-spells/README.md) owns Fireball
+artwork and its reproducible PNG/RGBA/JSON export. Both desktop renderers embed
+the exact exported pixels, rotate around the head pivot and animate from
+projectile lifetime/ID. The 1.25x visual scale improves in-game readability.
+Returned Fireballs retain a teal marker. Collision and combat tuning are unchanged.
 
 Simulation uses 120 ticks/second, world Y increases upward, and player collision
 bounds are 32 × 54 world units centered on `Body.position`. Input edges remain
@@ -133,13 +141,15 @@ initialization/presentation failures and early interruption return a nonzero exi
 code. Minimized zero-size surfaces do not count as presented frames. The window
 runner limits redraws to approximately 60 Hz.
 
-All 58 tests pass: 48 gameplay cases, five frame/input cases and five desktop
+All 60 tests pass: 48 gameplay cases, five frame/input cases and seven desktop
 CLI/render cases, including 12,000 simulation ticks of repeated combat. The
 desktop runner builds and produces a reviewed
-1280 × 720 snapshot. The full Bevy adapter also passes three tests and strict
+1280 × 720 snapshot. The full Bevy adapter also passes six tests and strict
 Clippy and launches successfully through approved desktop access. Ordinary
 sandbox execution still cannot access the display. Human playtesting is still
 required; automated tests and window startup do not establish gameplay feel.
+The Fireball checks cover animation, directional head pivots, reflected-shot
+readability and identical pixels after authoritative LAN snapshot conversion.
 
 ## Current boundaries and provisional rules
 

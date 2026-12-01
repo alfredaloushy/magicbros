@@ -10,6 +10,7 @@ are the intended targets; the current prototype runs on desktop.
 - Running, double jump, directional dash and solid platforms.
 - One airborne dash per flight, recharged on landing, with a separate cooldown.
 - Quick-cast Fireball and Gust, damage, protection, defeat and automatic respawn.
+- Godot-authored animated pixel Fireball with a bright core and organic ember trail.
 - Gust projectile returns, strong airborne launch and a temporary movement slow.
 - A practice dummy with switchable Fireball/Gust for local playtesting.
 - Two-player desktop LAN hosting/joining with authoritative shared combat state.

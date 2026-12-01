@@ -7,5 +7,6 @@ case "${1:---editor}" in
   --play) exec "$spell_godot" --audio-driver Dummy --path "$spell_root/godot-spells" ;;
   --check) exec "$spell_godot" --headless --editor --path "$spell_root/godot-spells" --import --quit ;;
   --capture) exec "$spell_godot" --audio-driver Dummy --path "$spell_root/godot-spells" --script res://capture.gd ;;
-  *) echo 'Usage: spell-godot.sh [--editor|--play|--check|--capture]' >&2; exit 2 ;;
+  --export) exec "$spell_godot" --audio-driver Dummy --path "$spell_root/godot-spells" --script res://export_fireball.gd ;;
+  *) echo 'Usage: spell-godot.sh [--editor|--play|--check|--capture|--export]' >&2; exit 2 ;;
 esac

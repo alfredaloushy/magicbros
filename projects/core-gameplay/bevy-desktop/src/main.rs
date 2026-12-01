@@ -1,5 +1,5 @@
 //! Full Bevy window/renderer adapter.
-//! The disposable CPU preview is uploaded as one texture; future art replaces it.
+//! Shared arena/HUD preview, including the Godot-authored Fireball flight atlas.
 use bevy::{
     asset::RenderAssetUsages,
     prelude::*,
@@ -199,6 +199,43 @@ fn update(
     {
         for (pixel, color) in data.as_chunks_mut::<4>().0.iter_mut().zip(frame) {
             pixel.copy_from_slice(&[(color >> 16) as u8, (color >> 8) as u8, color as u8, 255]);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use wild_magic_core::{Simulation, model::PlayerCommand};
+    use wild_magic_lan::protocol::Frame;
+
+    #[test]
+    fn fireball_presentation_matches_the_authoritative_snapshot_after_lan_conversion() {
+        let mut simulation = Simulation::duel();
+        simulation.step_players([
+            PlayerCommand {
+                aim_world: glam::Vec2::new(500.0, -100.0),
+                cast: true,
+                ..default()
+            },
+            PlayerCommand {
+                aim_world: glam::Vec2::new(-500.0, -100.0),
+                cast: true,
+                ..default()
+            },
+        ]);
+        for _ in 0..18 {
+            simulation.step_players([PlayerCommand::default(); 2]);
+        }
+        let mut snapshot = simulation.snapshot();
+        assert_eq!(snapshot.projectiles.len(), 2);
+        for returned in [false, true] {
+            snapshot.projectiles[0].reflected = returned;
+            let received = Frame::from_snapshot(&snapshot, 18).view();
+            let draw = |view: &wild_magic_core::model::Snapshot| {
+                render::draw_session(view, glam::Vec2::ZERO, true, "BEVY", 0, false, "CONNECTED")
+            };
+            assert_eq!(draw(&snapshot), draw(&received));
         }
     }
 }

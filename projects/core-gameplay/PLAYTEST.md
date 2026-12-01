@@ -15,6 +15,10 @@ playtest has been claimed by the implementation checks.
   ceiling contact do not recharge it. An upward dash from the ground consumes the
   flight's charge; horizontal ground dashes keep their cooldown behavior.
 - [ ] Aim left/right/up/down while moving. Reticle and Fireball travel agree.
+- [ ] Check the finished Fireball flight art while aiming horizontally, vertically
+  and diagonally: the bright head follows the shot and its compact flame/embers
+  trail behind. Review the 1.25x visual scale for combat readability. A Gust return
+  rotates the same flame immediately and adds a teal ring; impact removes it.
 - [ ] Use 1/2, Q and right mouse to switch. Switching causes no unwanted casts.
 - [ ] Hit the dummy with Fireball. Impact damages and pushes it; four ordinary
   direct hits defeat a full-health unprotected target.

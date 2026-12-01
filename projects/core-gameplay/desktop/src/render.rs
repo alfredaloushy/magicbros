@@ -5,6 +5,9 @@ use std::{
 };
 use wild_magic_core::model::{EffectKind, Snapshot, Spell};
 
+#[path = "../../../art-animation/exports/spells/fireball-flight-v1.rs"]
+mod fireball_asset;
+
 pub const WIDTH: usize = 1280;
 pub const HEIGHT: usize = 720;
 const INK: u32 = 0xe9e5fa;
@@ -121,6 +124,59 @@ impl Canvas {
             );
         }
     }
+    fn fireball(&mut self, center: Vec2, velocity: Vec2, frame: usize, reflected: bool) {
+        use fireball_asset as art;
+        let mut forward = Vec2::new(velocity.x, -velocity.y).normalize_or_zero();
+        if forward == Vec2::ZERO {
+            forward = Vec2::X;
+        }
+        let across = Vec2::new(-forward.y, forward.x);
+        let pivot = Vec2::new(art::PIVOT_X as f32, art::PIVOT_Y as f32);
+        let corners = [
+            -pivot,
+            Vec2::new(art::WIDTH as f32, 0.0) - pivot,
+            Vec2::new(0.0, art::HEIGHT as f32) - pivot,
+            Vec2::new(art::WIDTH as f32, art::HEIGHT as f32) - pivot,
+        ];
+        let (min, max) = corners
+            .map(|p| center + (forward * p.x + across * p.y) * art::WORLD_SCALE)
+            .into_iter()
+            .fold(
+                (Vec2::splat(f32::INFINITY), Vec2::splat(f32::NEG_INFINITY)),
+                |(min, max), p| (min.min(p), max.max(p)),
+            );
+        let frame = frame % art::FRAMES;
+        let atlas_width = art::WIDTH * art::COLUMNS;
+        let left = frame % art::COLUMNS * art::WIDTH;
+        let top = frame / art::COLUMNS * art::HEIGHT;
+        // Inverse mapping fills rotated pixels without gaps and keeps the head,
+        // rather than the asymmetric sheet's center, on the collision position.
+        for y in (min.y.floor() as i32).max(0)..(max.y.ceil() as i32).min(HEIGHT as i32) {
+            for x in (min.x.floor() as i32).max(0)..(max.x.ceil() as i32).min(WIDTH as i32) {
+                let delta = Vec2::new(x as f32 + 0.5, y as f32 + 0.5) - center;
+                let source =
+                    Vec2::new(delta.dot(forward), delta.dot(across)) / art::WORLD_SCALE + pivot;
+                if !(0.0..art::WIDTH as f32).contains(&source.x)
+                    || !(0.0..art::HEIGHT as f32).contains(&source.y)
+                {
+                    continue;
+                }
+                let index =
+                    ((top + source.y as usize) * atlas_width + left + source.x as usize) * 4;
+                let rgba = &art::PIXELS[index..index + 4];
+                if rgba[3] != 0 {
+                    self.dot(
+                        x,
+                        y,
+                        u32::from(rgba[0]) << 16 | u32::from(rgba[1]) << 8 | u32::from(rgba[2]),
+                    );
+                }
+            }
+        }
+        if reflected {
+            self.ring(center, 10.0 * art::WORLD_SCALE, 1.0, GUST);
+        }
+    }
     fn text(&mut self, x: i32, y: i32, text: &str, scale: i32, color: u32) {
         for (index, letter) in text.to_uppercase().chars().enumerate() {
             let rows = glyph(letter);
@@ -139,6 +195,16 @@ impl Canvas {
             }
         }
     }
+}
+
+fn fireball_frame(id: u64, lifetime: f32, total_lifetime: f32) -> usize {
+    let age = (total_lifetime - lifetime).max(0.0);
+    let frame = (age * fireball_asset::FPS as f32).floor() as usize;
+    // Stable IDs vary simultaneous shots. Remaining authoritative lifetime keeps
+    // pause, host/client snapshots and Gust returns on the same animation clock.
+    (frame % fireball_asset::FRAMES
+        + (id.wrapping_mul(37) % fireball_asset::FRAMES as u64) as usize)
+        % fireball_asset::FRAMES
 }
 
 pub fn draw(state: &Snapshot, cursor: Vec2, focused: bool) -> Vec<u32> {
@@ -169,7 +235,7 @@ pub fn draw_session(
     c.text(44, 154, "01 / MOVEMENT + QUICK CASTS", 2, 0x54506c);
     c.text(44, 178, "DESKTOP TEST ARENA", 1, 0x54506c);
 
-    // All geometry below is disposable placeholder art, independent of collision.
+    // Arena, actor and impact geometry remains placeholder art, independent of collision.
     for p in &state.platforms {
         let top = screen(p.center + Vec2::new(-p.half.x, p.half.y));
         c.rect(
@@ -222,11 +288,16 @@ pub fn draw_session(
     }
     for projectile in &state.projectiles {
         let p = screen(projectile.position);
-        let trail = Vec2::new(-projectile.velocity.x, projectile.velocity.y).normalize_or_zero();
-        let color = if projectile.reflected { GUST } else { FIRE };
-        c.line(p + trail * 22.0, p, 5.0, color);
-        c.circle(p, 9.0, color);
-        c.circle(p, 4.0, 0xffefcd);
+        c.fireball(
+            p,
+            projectile.velocity,
+            fireball_frame(
+                projectile.id,
+                projectile.lifetime,
+                state.tuning.fire_lifetime,
+            ),
+            projectile.reflected,
+        );
     }
     for view in &state.actors {
         let actor = &view.actor;
@@ -544,5 +615,57 @@ mod tests {
         let mut snapshot = Simulation::default().snapshot();
         snapshot.actors.retain(|actor| actor.actor.slot != 0);
         assert_eq!(draw(&snapshot, Vec2::ZERO, true).len(), WIDTH * HEIGHT);
+    }
+
+    #[test]
+    fn fireball_art_keeps_its_bright_head_on_the_projectile_in_every_direction() {
+        let center = Vec2::new(640.0, 360.0);
+        for velocity in [Vec2::X, -Vec2::X, Vec2::Y, -Vec2::Y, Vec2::ONE] {
+            for frame in [0, 17, 45, 95] {
+                let mut canvas = Canvas::new();
+                canvas.fireball(center, velocity, frame, false);
+                let head = canvas.pixels[360 * WIDTH + 640];
+                assert!(head >> 16 > 240 && (head >> 8) & 255 > 200);
+                let forward = Vec2::new(velocity.x, -velocity.y).normalize();
+                let projections: Vec<_> = canvas
+                    .pixels
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, pixel)| **pixel != 0x161523)
+                    .map(|(index, _)| {
+                        (Vec2::new((index % WIDTH) as f32, (index / WIDTH) as f32) - center)
+                            .dot(forward)
+                    })
+                    .collect();
+                assert!(
+                    projections
+                        .iter()
+                        .all(|p| *p < 10.0 * fireball_asset::WORLD_SCALE)
+                );
+                assert!(
+                    projections
+                        .iter()
+                        .any(|p| *p < -15.0 * fireball_asset::WORLD_SCALE)
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn fireball_pixels_animate_and_reflection_retains_the_flame_with_a_return_marker() {
+        let center = Vec2::new(640.0, 360.0);
+        let frame = fireball_frame(42, 2.0, 2.5);
+        let mut initial = Canvas::new();
+        initial.fireball(center, Vec2::X, frame, false);
+        let mut advanced = Canvas::new();
+        advanced.fireball(center, Vec2::X, fireball_frame(42, 1.75, 2.5), false);
+        assert_ne!(initial.pixels, advanced.pixels);
+        let mut reflected = Canvas::new();
+        reflected.fireball(center, -Vec2::X, frame, true);
+        let marker_x = 640 + (10.0 * fireball_asset::WORLD_SCALE) as usize;
+        assert_eq!(reflected.pixels[360 * WIDTH + marker_x], GUST);
+        assert!(reflected.pixels[360 * WIDTH + 640] >> 16 > 240);
+        // Scene edges and zero-velocity presentation must remain safe as well.
+        reflected.fireball(Vec2::ZERO, Vec2::ZERO, frame, false);
     }
 }

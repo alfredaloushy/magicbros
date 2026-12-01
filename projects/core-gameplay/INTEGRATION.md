@@ -41,6 +41,15 @@ prediction or lockstep claim. Bevy Entity values remain process-local.
 - Platform colliders are solid `center`/`half` rectangles. Art may extend beyond
   collision only when readability remains clear.
 - Fireball collision radius is currently 7; blast radius is configured in tuning.
+- Fireball flight uses the Godot-exported `art-animation/exports/spells/`
+  `fireball-flight-v1` atlas: 96 frames at 12 FPS, 64 x 48 source pixels per
+  frame, head pivot (40, 24), facing right. The exported world scale is 1.25
+  after in-game user feedback. Cosmetic size does not alter collision.
+  Sample with remaining projectile lifetime and stable ID, rotating around the
+  head pivot using velocity. Reflections keep the flame with a teal return ring.
+  PNG/JSON are the portable handoff; raw RGBA and generated Rust constants embed
+  the same pixels into both current desktop renderers. Casting and impacts
+  remain separate presentation work.
 - Use `Actor.aim`, body velocity/grounded, dash state, health, hit flash, protection
   and generation to select animation. Cosmetics must not modify collision.
 - `Actor.air_dash_available` is a single charge restored by ground/platform contact

@@ -50,6 +50,8 @@ Owners: art/animation and UI/audio, with core integration.
 - [ ] Agree sprite scale, pivots and the storybook/pixel art treatment in motion.
 - [ ] Build one wizard with idle/run/jump/dash/cast/hit/defeat animation.
 - [ ] Replace Fireball/Gust placeholders with readable spell and impact effects.
+  Fireball flight is finished and integrated on desktop; its casting/impact,
+  Gust artwork and phone readability checks remain pending.
 - [ ] Add Gust recoil/tumble, contact burst and launch trail while preserving its
   accepted force. Connect presentation to confirmed gameplay events.
 - [ ] Add spell/impact sounds and restrained optional camera shake/vibration.
@@ -152,6 +154,8 @@ meaningful milestone: run appropriate checks, record actual device/playtest
 evidence, review changes, commit and push to magicbros. Keep credentials, caches,
 build output and signing material out of Git.
 
-Immediate next action: review the first Aseprite wizard concept, then animate
-idle/run and explore a courtyard sample. The user paused milestone 1's physical
-Wi-Fi test until a second computer is ready; its pass condition remains pending.
+Fireball flight animation is finished and integrated into the desktop game,
+including the user's requested larger gameplay scale. Choose Fireball casting/
+impact or Gust for the next spell-art milestone. Character work remains set
+aside. The user paused milestone 1's physical Wi-Fi test until a second computer
+is ready; its pass condition remains pending.
