@@ -1,10 +1,22 @@
 # Wild Magic Academy — art and animation project
 
-Status: active. The original reference mage is separated and animated in Godot,
-with exact rest-render fidelity. Motion approval, native gameplay resolution,
-map artwork and Bevy integration remain pending.
+Status: active. The user has shifted focus to Fireball animation in a separate
+Godot spell lab. Character motion approval, map artwork and Bevy integration
+remain pending.
 
 ## Current work
+
+### Fireball flight — current focus
+
+The new [spell animation lab](godot-spells/README.md) starts from a separate
+Godot project. `./projects/art-animation/spell-godot.sh` opens Fireball for
+editing; `--play` shows an enlarged animated study and a moving game-scale
+preview. The user selected a pixel flame with bright core and trailing embers,
+starting with flight and trail. The warm palette and initial silhouette remain
+drafts for live review. Casting, impact and Bevy integration follow later.
+The user wants questions and visible Godot updates throughout the process.
+
+### Character animation — previous focus
 
 The current default is the **original reference mage**, separated into 19
 exclusive source-pixel cutouts and rejoined as a connected 2D Godot rig.

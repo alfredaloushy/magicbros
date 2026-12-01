@@ -2,7 +2,22 @@
 
 This file is updated as work progresses. Open it alongside the conversation to follow the build.
 
-## Current milestone: original reference mage separated and animated in Godot
+## Current milestone: Fireball flight animation in a fresh Godot spell lab
+
+On 2026-12-01 the user requested moving from character animation to spell
+animation, starting with Fireball in a clean Godot project, with questions and
+live visual updates throughout. The selected direction is pixel fire with a
+bright core and trailing embers, starting with flight and trail.
+
+`projects/art-animation/godot-spells/` now contains an independent editable
+Fireball effect and a workshop with enlarged and game-scale moving previews.
+The editor and live preview were opened. Script/import checks pass and an
+actual GPU-rendered workshop capture was inspected. The first warm-color flame
+and tail are provisional; silhouette/palette choices and user motion approval
+remain pending. Casting, impact, sprite export and Bevy integration follow
+later. See the [spell lab guide](projects/art-animation/godot-spells/README.md).
+
+### Previous milestone: original reference mage separated and animated in Godot
 
 The original 1293 × 1217 reference now has a structured 19-part native 2D rig,
 using exclusive source-pixel cutouts and shared mesh deformation at every seam.
@@ -144,7 +159,12 @@ The forward plan is in [ROADMAP.md](ROADMAP.md), from real Wi-Fi validation thro
 mobile controls, a polished combat slice, complete matches, expanded combat and
 release hardening. Each milestone has an explicit pass condition.
 
-Review the original-reference mage in the open Godot workshop. Compare the
+Continue the Fireball flight study in the open spell lab. Gather the user's
+silhouette and palette direction, refine flame/ember motion live, and review
+game-scale readability before moving on to casting or impact.
+
+Character work is set aside for now. Its next steps remain: review the
+original-reference mage in the Godot workshop. Compare the
 exact reference pose, inspect the 19 separated parts and review the four-second
 resting loop. Refine the connected cape/hat/head motion with the user, then
 plan articulated movement and an export handoff. The earlier six-frame
