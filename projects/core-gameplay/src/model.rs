@@ -216,8 +216,6 @@ pub struct Snapshot {
     pub platforms: Vec<Platform>,
     pub effects: Vec<Effect>,
     pub diagnostics: Diagnostics,
-    /// Local practice experiment; deliberately excluded from the LAN protocol.
-    pub clash_experiment: bool,
     pub clashes: Vec<crate::clash::Clash>,
 }
 

@@ -43,9 +43,10 @@ library paths and project-local Cargo cache.
 
 ## Architecture
 
-Protocol v2 includes the host-controlled cosmetic Fireball hit-feedback timer.
+Protocol v3 includes host-created Fireball clashes and the fire-hit feedback timer.
 Both computers should use the same repository revision. Damage still resolves
-once at contact; residue and attached player embers add no burn damage.
+once at contact; clash waves apply one half-strength hit per reached player.
+Clash visuals are replicated from the host; residue/attached embers add no burn damage.
 
 - Host: 120 simulation ticks/second, existing core systems and tuning.
 - Client: up to 60 control messages/second; host snapshots: 30/second.
@@ -65,7 +66,7 @@ See [PROTOCOL.md](PROTOCOL.md) for packet and lifecycle details.
 ./projects/multiplayer/check.sh
 ```
 
-Formatting, fifteen tests and strict Clippy pass. Six tests use real loopback
+Formatting, sixteen tests and strict Clippy pass. Seven tests use real loopback
 TCP sockets and need network execution permission in managed environments. They
 verify movement, snapshot agreement, Fireball damage/defeat/respawn, Gust launch/
 slow/returns, focus behavior, disconnects, third-player rejection, protocol mismatch

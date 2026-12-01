@@ -1,4 +1,4 @@
-//! Opt-in solo experiment. Mini-fireballs are cosmetic; the wave deals half damage.
+//! Fireball clashes are normal combat. Mini-fireballs are cosmetic; waves deal half damage.
 use bevy_ecs::prelude::*;
 use glam::Vec2;
 use std::collections::HashSet;
@@ -36,16 +36,15 @@ impl Clash {
 }
 
 #[derive(Resource, Default)]
-pub struct FireballClashExperiment {
-    pub enabled: bool,
+pub struct FireballClashes {
     pub clashes: Vec<Clash>,
 }
 
-pub fn tick(tuning: Res<Tuning>, mut experiment: ResMut<FireballClashExperiment>) {
-    for clash in &mut experiment.clashes {
+pub fn tick(tuning: Res<Tuning>, mut state: ResMut<FireballClashes>) {
+    for clash in &mut state.clashes {
         clash.left -= tuning.tick;
     }
-    experiment.clashes.retain(|clash| clash.left > 0.0);
+    state.clashes.retain(|clash| clash.left > 0.0);
 }
 
 /// Sweep relative motion against the combined radius; fast crossing shots count.
@@ -75,11 +74,8 @@ pub fn collide(
     arena: Res<Arena>,
     shots: Query<(Entity, &Projectile)>,
     actors: Query<(Entity, &Actor, &Body)>,
-    mut experiment: ResMut<FireballClashExperiment>,
+    mut state: ResMut<FireballClashes>,
 ) {
-    if !experiment.enabled {
-        return;
-    }
     let mut shots: Vec<_> = shots
         .iter()
         .filter(|(_, p)| p.lifetime > tuning.tick)
@@ -136,7 +132,7 @@ pub fn collide(
             + shot_b.position
             + shot_b.velocity * tuning.tick * time)
             * 0.5;
-        experiment.clashes.push(Clash::new(
+        state.clashes.push(Clash::new(
             position,
             shot_a.id.wrapping_mul(31).wrapping_add(shot_b.id),
         ));
@@ -157,12 +153,9 @@ pub fn damage_wave(
     tuning: Res<Tuning>,
     actors: Query<(Entity, &Actor, &Body)>,
     mut hits: ResMut<PendingHits>,
-    mut experiment: ResMut<FireballClashExperiment>,
+    mut state: ResMut<FireballClashes>,
 ) {
-    if !experiment.enabled {
-        return;
-    }
-    for clash in &mut experiment.clashes {
+    for clash in &mut state.clashes {
         if clash.wave_finished {
             continue;
         }

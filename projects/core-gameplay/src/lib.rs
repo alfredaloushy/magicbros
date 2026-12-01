@@ -35,7 +35,7 @@ impl Simulation {
         world.insert_resource(PendingHits::default());
         world.insert_resource(Diagnostics::default());
         world.insert_resource(ProjectileIds::default());
-        world.insert_resource(clash::FireballClashExperiment::default());
+        world.insert_resource(clash::FireballClashes::default());
         let local_player = spawn_actor(&mut world, 0, Vec2::new(-220.0, -233.0), &tuning);
         let dummy = spawn_actor(&mut world, 1, Vec2::new(220.0, -233.0), &tuning);
         world.entity_mut(dummy).insert(Dummy {
@@ -110,14 +110,6 @@ impl Simulation {
         };
     }
 
-    pub fn set_fireball_clash_experiment(&mut self, enabled: bool) {
-        let mut experiment = self.world.resource_mut::<clash::FireballClashExperiment>();
-        experiment.enabled = enabled;
-        if !enabled {
-            experiment.clashes.clear();
-        }
-    }
-
     pub fn snapshot(&mut self) -> Snapshot {
         let mut actors: Vec<_> = self
             .world
@@ -143,13 +135,9 @@ impl Simulation {
             platforms: self.world.resource::<Arena>().platforms.clone(),
             effects: self.world.resource::<Effects>().0.clone(),
             diagnostics: self.world.resource::<Diagnostics>().clone(),
-            clash_experiment: self
-                .world
-                .resource::<clash::FireballClashExperiment>()
-                .enabled,
             clashes: self
                 .world
-                .resource::<clash::FireballClashExperiment>()
+                .resource::<clash::FireballClashes>()
                 .clashes
                 .clone(),
         }

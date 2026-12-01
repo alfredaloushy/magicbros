@@ -10,18 +10,25 @@ use wild_magic_lan::{
 };
 
 #[test]
-fn clash_experiment_is_explicit_in_practice_and_excluded_from_lan_frames() {
-    let mut session = wild_magic_lan::Session::new(Mode::Practice).unwrap();
-    assert!(!session.view().clash_experiment);
-    assert!(session.set_fireball_clash_experiment(true));
-    session.reset_practice();
-    assert!(session.view().clash_experiment);
-    assert!(session.view().clashes.is_empty());
-    let network_view = Frame::from_snapshot(session.view(), 0).view();
-    assert!(!network_view.clash_experiment);
-    assert!(network_view.clashes.is_empty());
-    session.set_fireball_clash_experiment(false);
-    assert!(!session.view().clash_experiment);
+fn clashes_roundtrip_without_host_hit_tracking_or_ecs_entities() {
+    let mut snapshot = Simulation::duel().snapshot();
+    let mut clash = wild_magic_core::clash::Clash::new(Vec2::new(12.0, -45.0), 87);
+    clash.left = 0.42;
+    snapshot.clashes.push(clash);
+    let json =
+        serde_json::to_vec(&Packet::State(Box::new(Frame::from_snapshot(&snapshot, 4)))).unwrap();
+    let text = String::from_utf8_lossy(&json);
+    assert!(
+        !text.contains("entity") && !text.contains("struck") && !text.contains("wave_finished")
+    );
+    let Packet::State(frame) = serde_json::from_slice(&json).unwrap() else {
+        panic!("missing state");
+    };
+    assert_eq!(frame.clashes.len(), 1);
+    let view = frame.view();
+    assert_eq!(view.clashes[0].position, Vec2::new(12.0, -45.0));
+    assert_eq!(view.clashes[0].left, 0.42);
+    assert_eq!(view.clashes[0].seed, 87);
 }
 
 #[test]

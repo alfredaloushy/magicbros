@@ -359,9 +359,6 @@ pub fn draw_session(
     }
     c.text(44, 154, "01 / MOVEMENT + QUICK CASTS", 2, 0x54506c);
     c.text(44, 178, "DESKTOP TEST ARENA", 1, 0x54506c);
-    if state.clash_experiment {
-        c.text(44, 200, "EXPERIMENT: FIREBALL CLASH  [F6]", 1, FIRE);
-    }
 
     // Blast art sits behind solid terrain, so ground and wall hits do not draw
     // flame over the platform face. Actors/HUD remain readable in front of it.
@@ -656,7 +653,7 @@ pub fn draw_session(
     c.text(
         32,
         698,
-        if practice { "1/2 SELECT SPELL   Q/RIGHT CLICK SWITCH   T DUMMY FIRE   G DUMMY SPELL   F6 CLASH TEST   R RESET   ESC QUIT" }
+        if practice { "1/2 SELECT SPELL   Q/RIGHT CLICK SWITCH   T DUMMY FIRE   G DUMMY SPELL   R RESET   ESC QUIT" }
         else { "1/2 SELECT SPELL   Q/RIGHT CLICK SWITCH   ESC LEAVE SESSION   HOST RESOLVES ALL COMBAT" },
         1,
         MUTED,
@@ -771,7 +768,6 @@ mod tests {
     #[test]
     fn clash_preview_draws_then_finishes_without_stale_fireballs_or_wave() {
         let mut snapshot = Simulation::default().snapshot();
-        snapshot.clash_experiment = true;
         let baseline = draw(&snapshot, Vec2::ZERO, true);
         let mut clash = Clash::new(Vec2::ZERO, 33);
         clash.left -= 0.14;

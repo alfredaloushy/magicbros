@@ -89,7 +89,66 @@ impl Pair {
             assert_eq!(a.position, b.position);
             assert_eq!(a.reflected, b.reflected);
         }
+        assert_eq!(host.clashes.len(), client.clashes.len());
+        for (a, b) in host.clashes.iter().zip(&client.clashes) {
+            assert_eq!(a.position, b.position);
+            assert_eq!(a.left, b.left);
+            assert_eq!(a.seed, b.seed);
+        }
     }
+}
+
+#[test]
+fn real_peers_share_default_fireball_clashes_and_once_only_half_damage() {
+    let mut pair = Pair::new();
+    pair.host_input.command.movement = Vec2::X;
+    pair.client_input.command.movement = Vec2::NEG_X;
+    pair.pump(50);
+    pair.host_input.command.movement = Vec2::ZERO;
+    pair.client_input.command.movement = Vec2::ZERO;
+    pair.pump(150);
+    let host_position = pair.host.view().actors[0].body.position;
+    let client_position = pair.host.view().actors[1].body.position;
+    assert!(host_position.distance(client_position) < 240.0);
+    pair.host_input.command.aim_world = client_position;
+    pair.client_input.command.aim_world = host_position;
+    pair.host_input.press_cast();
+    pair.client_input.press_cast();
+    let (mut saw_clash, mut saw_damage) = (false, false);
+    for tick in 0..180 {
+        pair.step();
+        saw_clash |= !pair.client.view().clashes.is_empty();
+        saw_damage |= pair
+            .client
+            .view()
+            .actors
+            .iter()
+            .all(|a| a.actor.health == 87.5);
+        if tick % 8 == 0 {
+            thread::sleep(Duration::from_millis(1));
+        }
+    }
+    assert!(
+        saw_clash,
+        "the client never received the host's clash visuals"
+    );
+    assert!(
+        saw_damage,
+        "the wave did not deal half damage to both casters"
+    );
+    assert_eq!(pair.client.view().diagnostics.hits, 2);
+    assert!(
+        pair.client
+            .view()
+            .actors
+            .iter()
+            .all(|a| a.actor.health == 87.5)
+    );
+    assert!(
+        pair.client.view().clashes.is_empty(),
+        "expired clash persisted"
+    );
+    pair.assert_agreement();
 }
 
 #[test]

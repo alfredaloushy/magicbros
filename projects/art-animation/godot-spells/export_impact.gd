@@ -1,5 +1,5 @@
 extends SceneTree
-## Bake impact/hit clips, or only the experimental clash wave when requested.
+## Bake impact/hit clips, or only the clash wave when requested.
 
 const COLUMNS := 4
 
@@ -79,7 +79,7 @@ func bake(source: String, size: Vector2i, pivot: Vector2i, stem: String) -> bool
 	if source == "fireball_impact":
 		metadata["burst_seconds"] = effect.BURST_SECONDS
 	if source == "fireball_clash_wave":
-		metadata["experimental"] = true
+		metadata["accepted"] = true
 		metadata["scale"] = "128 world-unit visual reach / reference_radius."
 	var json := FileAccess.open(destination + ".json", FileAccess.WRITE)
 	if json == null:

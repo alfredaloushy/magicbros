@@ -1,6 +1,6 @@
 @tool
 extends Node2D
-## Isolated visual idea: Fireball + Fireball contact, burst, minis and shockwave.
+## Accepted Fireball clash: Fireball + Fireball contact, burst, minis and shockwave.
 const DURATION := 1.10
 const FRAGMENTS := 12
 @export_range(0.0, 1.0, 0.01) var progress: float = 0.0

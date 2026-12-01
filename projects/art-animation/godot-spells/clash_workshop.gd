@@ -13,9 +13,9 @@ func _ready() -> void:
 	clash.animate = false
 	left.scale = Vector2.ONE * preload("res://fireball.gd").WORLD_SCALE
 	right.scale = left.scale
-	caption("EXPERIMENT / FIREBALL CLASH", Vector2(20, 10), 13)
+	caption("FIREBALL CLASH", Vector2(20, 10), 13)
 	caption("TWO FIREBALLS > BURST + SMALL FIREBALLS + SHOCKWAVE", Vector2(20, 32))
-	caption("WAVE: HALF FIREBALL DAMAGE / EXPERIMENT", Vector2(20, 236))
+	caption("SHOCKWAVE / HALF FIREBALL DAMAGE", Vector2(20, 236))
 	caption("SPACE pause | R replay | 1 slow | 2 normal", Vector2(20, 254))
 
 func caption(text: String, at: Vector2, size: int = 8) -> void:

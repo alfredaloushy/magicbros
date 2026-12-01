@@ -18,5 +18,5 @@ func capture() -> void:
 			push_error("Could not capture clash preview")
 			quit(1)
 			return
-	print("Captured three experimental Fireball-clash phases")
+	print("Captured three Fireball-clash phases")
 	quit()

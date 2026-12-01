@@ -63,20 +63,21 @@ playtest has been claimed by the implementation checks.
   sends it back toward its previous owner, away from the defending caster.
 - [ ] Stand against a thin wall and fire toward it. Fireball cannot spawn beyond it.
 
-## Optional Fireball-clash trial (not final)
+## Fireball clashes
 
-Launch `./run.sh --bevy --fireball-clash`, aim at the firing dummy and hold cast.
+Launch `./run.sh --bevy`, press T, aim at the firing dummy and hold cast.
 
 - [ ] Two touching Fireballs cancel and produce one burst, outgoing mini-Fireballs
   and a pressure wave. Near misses keep flying normally.
-- [ ] F6 switches between the experiment and the existing baseline. Normal
-  player/terrain impacts keep the baseline effect in either mode.
+- [ ] Clashes work on a normal launch and after R reset. Player/terrain impacts
+  retain their existing effects.
 - [ ] Judge fragment count/speed, shockwave reach/tempo and combat readability.
   The smaller Fireballs are visual only, stop at terrain and do not chain.
 - [ ] The expanding wave deals one half-strength hit (12.5 HP by default) to
   everyone it reaches, including both casters. Staying inside it causes no
   further damage. Spawn protection blocks it; actors outside 128 units are safe.
-- [ ] R clears the scene while keeping the chosen mode; T restarts dummy firing.
+- [ ] R clears the scene; T restarts dummy firing. Repeat with two LAN players
+  and compare shockwave damage, visuals, residue and expiration.
 
 ## Gate for the multiplayer project
 

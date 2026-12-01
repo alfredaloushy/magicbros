@@ -1,4 +1,4 @@
-# LAN protocol v2
+# LAN protocol v3
 
 TCP carries UTF-8 JSON packets preceded by a four-byte unsigned big-endian payload
 length. Maximum payload is 64 KiB; receive/send queues are bounded to 256 KiB.
@@ -7,16 +7,16 @@ and coalesced messages are handled. Invalid frames/messages or socket errors end
 
 ## Handshake and direction
 
-1. Client sends `Hello { version: 2 }`.
-2. Host assigns slot 1 and returns `Welcome { version: 2, slot: 1 }`.
+1. Client sends `Hello { version: 3 }`.
+2. Host assigns slot 1 and returns `Welcome { version: 3, slot: 1 }`.
 3. Host sends initial `State`, then one after every four ticks (30Hz).
 4. Client sends `Input` at up to 60Hz.
 
 Host owns slot 0 and waits to simulate until the handshake. Queued host actions
 are cleared at join. The client cannot choose a player ID; extra peers are closed.
 Both sides validate version/message direction. Bump VERSION for incompatible changes.
-Version 2 adds the authoritative cosmetic `Actor.fire_hit_left` timer; update
-both peers together. Older clients are rejected during the handshake.
+Version 3 adds host-created clash presentation to the existing fire-hit timer.
+Update both peers together; older clients are rejected during the handshake.
 
 ## Controls
 
@@ -37,7 +37,7 @@ controls; solo practice retains pause-on-focus-loss.
 ## Authoritative state
 
 `State` includes tick, input acknowledgement, tuning, both Actor/Body records,
-projectiles, terrain, transient effects and diagnostic counters. Complete state
+projectiles, terrain, transient effects, clashes and diagnostic counters. Complete state
 replaces the previous client view; clients do not run the combat simulation.
 
 Slots 0/1 identify players. Projectile IDs are monotonic u64 values, with current
@@ -53,6 +53,12 @@ while damage and knockback still resolve once at contact. Client state accepts
 two players with valid tuning and bounded object counts. Older/equal ticks are
 ignored after the first state. Entity fields in client presentation snapshots are
 placeholders: never feed them back to a simulation or treat them as network IDs.
+
+Clash records carry position, remaining lifetime and visual seed. The host alone
+tracks which actors a wave has reached and applies half-Fireball damage once;
+that private hit history and ECS Entity values are never sent. Clients rebuild
+render-only clashes from each accepted snapshot. State bounds include at most
+128 clashes, with finite positions and valid positive lifetimes.
 
 No lockstep determinism, replay, prediction, deltas or stable audio-event stream is
 implemented. Visual effects use the latest full state; audio/event IDs are future work.

@@ -2,7 +2,7 @@ use glam::Vec2;
 use serde::{Deserialize, Serialize};
 use wild_magic_core::{Tuning, model::*};
 
-pub const VERSION: u32 = 2;
+pub const VERSION: u32 = 3;
 pub const DEFAULT_PORT: u16 = 24560;
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -42,6 +42,14 @@ pub struct ShotState {
     pub reflected: bool,
 }
 
+/// Presentation data only; hit tracking remains private to the host simulation.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct ClashState {
+    pub position: Vec2,
+    pub left: f32,
+    pub seed: u64,
+}
+
 /// Explicit wire DTO: ECS Entity values never leave the authoritative host.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Frame {
@@ -52,6 +60,7 @@ pub struct Frame {
     pub shots: Vec<ShotState>,
     pub platforms: Vec<Platform>,
     pub effects: Vec<Effect>,
+    pub clashes: Vec<ClashState>,
     pub diagnostics: Diagnostics,
 }
 
@@ -93,6 +102,15 @@ impl Frame {
                 .collect(),
             platforms: snapshot.platforms.clone(),
             effects: snapshot.effects.clone(),
+            clashes: snapshot
+                .clashes
+                .iter()
+                .map(|clash| ClashState {
+                    position: clash.position,
+                    left: clash.left,
+                    seed: clash.seed,
+                })
+                .collect(),
             diagnostics: snapshot.diagnostics.clone(),
         }
     }
@@ -128,8 +146,15 @@ impl Frame {
             platforms: self.platforms.clone(),
             effects: self.effects.clone(),
             diagnostics: self.diagnostics.clone(),
-            clash_experiment: false,
-            clashes: Vec::new(),
+            clashes: self
+                .clashes
+                .iter()
+                .map(|state| {
+                    let mut clash = wild_magic_core::clash::Clash::new(state.position, state.seed);
+                    clash.left = state.left;
+                    clash
+                })
+                .collect(),
         }
     }
 }

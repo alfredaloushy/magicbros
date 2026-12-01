@@ -2,30 +2,28 @@
 
 This file is updated as work progresses. Open it alongside the conversation to follow the build.
 
-## Current experiment: two Fireballs clash, scatter smaller Fireballs and a shockwave
+## Current milestone: Fireball clashes accepted as normal combat
 
-The user proposed this as an idea to test, explicitly not final, and clarified
-that the trigger is two Fireballs colliding with each other. The first version
-is an optional solo trial: the two original shots cancel, with the existing
-burst, twelve outgoing mini-Fireballs and a 0.35s pressure wave. The user liked
-the visual result and requested half-Fireball damage from the wave. It now
-deals one `fire_damage * 0.5` hit per reached player, including both casters
-(12.5 HP by default), with normal protection and no push/self-damage reduction.
-Mini-Fireballs remain visual and do not recursively create more Fireballs.
-Normal wall/player impacts retain the existing baseline.
+The user approved the Fireball clash mechanic for the actual game. It now runs
+by default in solo practice, the offline harness and authoritative LAN play.
+When two Fireballs touch, both are consumed and create the accepted burst,
+twelve visual mini-Fireballs and an expanding 0.35s shockwave reaching 128 units.
+Each player reached takes one half-strength hit (12.5 HP by default), including
+the casters. Normal protection applies; the wave adds no push or self-damage
+reduction. The mini-Fireballs remain visual and do not chain.
 
-Launch `projects/core-gameplay/run.sh --bevy --fireball-clash`; the dummy starts
-firing, and F6 toggles the idea for comparison. The mode is disabled by default,
-persists across practice reset and is excluded from LAN sessions/wire state.
-The Godot source is isolated in `fireball_clash.tscn`, with `--play-clash` for
-the two-shot preview and separate `--export-clash` wave assets.
+The experiment gate, F6 toggle and special game-launch flag are removed.
+`projects/core-gameplay/run.sh --bevy` runs the mechanic normally; T enables
+dummy firing for solo tests. Protocol v3 replicates each clash's position,
+remaining time and visual seed. Damage history stays private to the host;
+clients reconstruct presentation only. Both LAN peers need the same revision.
 
-Swept relative-motion collision tests pass, including fast crossings, near
-misses, prior wall/player hits, simultaneous contacts and expiry. Baseline
-regressions, experiment cleanup/CLI guards, Godot export and three GPU review
-captures pass. The experimental game is open for human testing; visual/gameplay
-acceptance and further tuning remain open. New tests cover once-only half damage,
-both casters, protection, the exact radius boundary and disabling pending waves.
+Core and adapter regressions pass, including once-only damage, protection,
+range, earlier surface hits and expiration. A real two-peer TCP test verifies
+that both casters take exactly 12.5 HP once and receive identical clash state;
+a renderer test verifies identical host/client pixels. Physical Wi-Fi/device
+playtesting remains pending as before. Godot source and wave exports retain
+the accepted look and are now marked accepted rather than experimental.
 
 ### Previous baseline: Fireball impact, organic residue and attached player embers
 
@@ -142,7 +140,7 @@ been removed. Art exploration proceeds alongside the pending network gate.
 | --- | --- |
 | Read design document and earlier Godot prototype | Complete |
 | Separate development projects | Complete: five project directories with scope/handoff briefs |
-| Bevy ECS simulation | Implemented; 51 gameplay tests pass |
+| Bevy ECS simulation | Implemented; 61 gameplay tests pass |
 | Run, double jump, directional dash, solid platforms | Implemented; regression tests pass |
 | World-space aiming and spell switching | Implemented |
 | Fireball, explosions, damage, knockback | Implemented; regression tests pass |
@@ -153,7 +151,7 @@ been removed. Art exploration proceeds alongside the pending network gate.
 | Gust movement slow | In-range hits reduce run/dash speed and dash reach by 30% for 1 second; timer shown |
 | Defeat, protection and automatic respawn | Implemented; regression tests pass |
 | Offline desktop test window and basic HUD | Builds; CLI/render/input regressions pass; snapshot reviewed |
-| Full Bevy renderer adapter | Bevy 0.18.1 downloaded; build, twelve adapter tests and strict Clippy pass |
+| Full Bevy renderer adapter | Bevy 0.18.1 downloaded; build, thirteen adapter tests and strict Clippy pass |
 | Bevy window startup | Running on NVIDIA GTX 1650 / Vulkan after graphics library fix |
 | Core baseline | Accepted by user after local playtesting; tuning retained |
 | Formatting and static checks | Pass: rustfmt, Clippy with warnings denied, shell syntax |
@@ -193,11 +191,11 @@ The existing Godot project remains available as a reference.
 
 ## Latest verification
 
-- 77 tests pass: 51 baseline gameplay, ten experimental clash, five shared
+- 77 tests pass: 51 baseline gameplay, ten clash, five shared
   input/clock and eleven desktop CLI/render.
-- Twelve additional full-Bevy adapter tests pass; its strict Clippy check and build pass.
-- Fifteen LAN tests pass, including six real TCP loopback cases and stalled-input
-  handling. Total: 104 tests across core/harness, Bevy adapter and LAN package.
+- Thirteen additional full-Bevy adapter tests pass; its strict Clippy check and build pass.
+- Sixteen LAN tests pass, including seven real TCP loopback cases and stalled-input
+  handling. Total: 106 tests across core/harness, Bevy adapter and LAN package.
 - Godot export verifies 96 transparent frames, clear borders, a bright fixed
   pivot and identical zero/eight-second poses. Fireball render tests cover
   aiming/pivots, animation, returns and identical LAN-converted presentation.
@@ -226,8 +224,8 @@ The forward plan is in [ROADMAP.md](ROADMAP.md), from real Wi-Fi validation thro
 mobile controls, a polished combat slice, complete matches, expanded combat and
 release hardening. Each milestone has an explicit pass condition.
 
-Test the optional Fireball-on-Fireball clash, compare with F6 and record the
-user's feedback before changing the baseline. Fireball casting/launch or Gust
+Playtest Fireball clashes as part of normal solo/LAN combat and record tuning
+feedback. Fireball casting/launch or Gust
 can follow next. Flight and the impact/hit baseline remain available.
 
 Character work is set aside for now. Its next steps remain: review the

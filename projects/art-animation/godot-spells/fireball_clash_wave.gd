@@ -1,6 +1,6 @@
 @tool
 extends Node2D
-## Experimental pressure-wave artwork; no gameplay force.
+## Pressure-wave artwork for the accepted half-damage clash; no push.
 const FRAME_COUNT := 20
 const DURATION := 0.35
 @export var radius: float = 64.0

@@ -1,13 +1,12 @@
 use glam::Vec2;
 use wild_magic_core::{
     Simulation,
-    clash::{CLASH_VISUAL_TIME, FireballClashExperiment},
+    clash::{CLASH_VISUAL_TIME, FireballClashes},
     model::*,
 };
 
-fn pair(enabled: bool, gap: f32) -> Simulation {
+fn pair(gap: f32) -> Simulation {
     let mut sim = Simulation::duel();
-    sim.set_fireball_clash_experiment(enabled);
     let owners = [sim.local_player, sim.dummy];
     for (i, (position, velocity)) in [
         (Vec2::new(-30.0, 0.0), Vec2::new(6000.0, 0.0)),
@@ -34,14 +33,10 @@ fn step(sim: &mut Simulation) {
 }
 
 #[test]
-fn clash_is_opt_in_and_sweeps_fast_shots_without_an_instant_full_blast() {
-    let mut baseline = pair(false, 0.0);
-    step(&mut baseline);
-    assert_eq!(baseline.snapshot().projectiles.len(), 2);
-    assert!(baseline.snapshot().clashes.is_empty());
-    let mut experiment = pair(true, 0.0);
-    step(&mut experiment);
-    let view = experiment.snapshot();
+fn normal_combat_sweeps_fast_shots_into_a_clash_without_an_instant_full_blast() {
+    let mut simulation = pair(0.0);
+    step(&mut simulation);
+    let view = simulation.snapshot();
     assert!(view.projectiles.is_empty());
     assert_eq!(view.clashes.len(), 1);
     assert!(view.clashes[0].position.length() < 0.001);
@@ -58,7 +53,7 @@ fn clash_is_opt_in_and_sweeps_fast_shots_without_an_instant_full_blast() {
 
 #[test]
 fn near_misses_do_not_clash() {
-    let mut sim = pair(true, 20.0);
+    let mut sim = pair(20.0);
     step(&mut sim);
     assert_eq!(sim.snapshot().projectiles.len(), 2);
     assert!(sim.snapshot().clashes.is_empty());
@@ -66,7 +61,7 @@ fn near_misses_do_not_clash() {
 
 #[test]
 fn a_wall_hit_before_shot_contact_keeps_the_normal_impact() {
-    let mut sim = pair(true, 0.0);
+    let mut sim = pair(0.0);
     sim.world.resource_mut::<Arena>().platforms.push(Platform {
         center: Vec2::ZERO,
         half: Vec2::new(0.5, 40.0),
@@ -85,7 +80,7 @@ fn a_wall_hit_before_shot_contact_keeps_the_normal_impact() {
 
 #[test]
 fn an_earlier_player_hit_prevents_a_later_clash() {
-    let mut sim = pair(true, 0.0);
+    let mut sim = pair(0.0);
     sim.world.get_mut::<Body>(sim.dummy).unwrap().position = Vec2::ZERO;
     step(&mut sim);
     assert!(sim.snapshot().clashes.is_empty());
@@ -94,7 +89,7 @@ fn an_earlier_player_hit_prevents_a_later_clash() {
 
 #[test]
 fn simultaneous_contacts_consume_each_shot_at_most_once() {
-    let mut sim = pair(true, 0.0);
+    let mut sim = pair(0.0);
     sim.world.spawn(Projectile {
         id: 3,
         position: Vec2::ZERO,
@@ -111,8 +106,8 @@ fn simultaneous_contacts_consume_each_shot_at_most_once() {
 }
 
 #[test]
-fn expired_shots_do_not_clash_and_disabling_clears_the_preview() {
-    let mut sim = pair(true, 0.0);
+fn expired_shots_do_not_clash_and_old_clashes_are_removed() {
+    let mut sim = pair(0.0);
     for mut shot in sim
         .world
         .query::<&mut Projectile>()
@@ -122,28 +117,16 @@ fn expired_shots_do_not_clash_and_disabling_clears_the_preview() {
     }
     step(&mut sim);
     assert!(sim.snapshot().clashes.is_empty());
-    let mut sim = pair(true, 0.0);
+    let mut sim = pair(0.0);
     step(&mut sim);
     for _ in 0..140 {
         step(&mut sim);
     }
-    assert!(
-        sim.world
-            .resource::<FireballClashExperiment>()
-            .clashes
-            .is_empty()
-    );
-    sim.world
-        .resource_mut::<FireballClashExperiment>()
-        .clashes
-        .push(wild_magic_core::clash::Clash::new(Vec2::ZERO, 1));
-    sim.set_fireball_clash_experiment(false);
-    assert!(!sim.snapshot().clash_experiment);
-    assert!(sim.snapshot().clashes.is_empty());
+    assert!(sim.world.resource::<FireballClashes>().clashes.is_empty());
 }
 
 fn nearby_pair() -> Simulation {
-    let mut sim = pair(true, 0.0);
+    let mut sim = pair(0.0);
     sim.world.resource_mut::<wild_magic_core::Tuning>().gravity = 0.0;
     for (entity, x) in [(sim.local_player, -80.0), (sim.dummy, 80.0)] {
         sim.world.get_mut::<Body>(entity).unwrap().position = Vec2::new(x, 0.0);
@@ -236,11 +219,18 @@ fn protection_blocks_the_wave_without_delayed_damage_after_it_passes() {
 }
 
 #[test]
-fn disabling_the_experiment_cancels_pending_wave_damage() {
-    let mut sim = nearby_pair();
+fn entering_residue_after_the_wave_has_passed_does_not_cause_damage() {
+    let mut sim = pair(0.0);
     step(&mut sim);
-    sim.set_fireball_clash_experiment(false);
-    for _ in 0..50 {
+    for _ in 0..60 {
+        step(&mut sim);
+    }
+    assert!(!sim.snapshot().clashes.is_empty());
+    for (entity, x) in [(sim.local_player, -80.0), (sim.dummy, 80.0)] {
+        sim.world.get_mut::<Body>(entity).unwrap().position = Vec2::new(x, 0.0);
+        sim.world.get_mut::<Actor>(entity).unwrap().protection = 0.0;
+    }
+    for _ in 0..10 {
         step(&mut sim);
     }
     assert!(

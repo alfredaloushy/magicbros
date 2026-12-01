@@ -82,15 +82,8 @@ impl Desktop {
             KeyCode::KeyF => self.input.press_cast(),
             KeyCode::KeyT => self.simulation.toggle_dummy(),
             KeyCode::KeyG => self.simulation.toggle_dummy_spell(),
-            KeyCode::F6 => {
-                let enabled = !self.simulation.snapshot().clash_experiment;
-                self.simulation.set_fireball_clash_experiment(enabled);
-            }
             KeyCode::KeyR => {
-                let clash_experiment = self.simulation.snapshot().clash_experiment;
                 self.simulation = Simulation::default();
-                self.simulation
-                    .set_fireball_clash_experiment(clash_experiment);
                 self.input = BufferedInput::default();
                 self.clock = FixedClock::default();
             }

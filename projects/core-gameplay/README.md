@@ -98,34 +98,26 @@ protocol, verification and current latency/device limits. LAN simulation continu
 when unfocused, while local controls clear. R/T/G remain practice-only.
 
 **Build and startup verified:** Bevy 0.18.1 and its dependencies are downloaded
-and locked. The adapter compiles, its twelve tests pass, and strict Clippy passes.
+and locked. The adapter compiles, its thirteen tests pass, and strict Clippy passes.
 It opened a window on NVIDIA GeForce GTX 1650 through Vulkan (driver 595.71.05).
 Wayland runtime loading avoids a build-time pkg-config requirement; the launcher
 adds installed Vulkan/OpenGL driver paths on NixOS. Human gameplay feel checks
 remain pending. The package stays separate from the offline test workspace.
 
-## Optional Fireball-clash experiment
+## Fireball clashes
 
-This is a provisional solo test, disabled by default:
+Fireball-on-Fireball clashes are enabled in normal solo and LAN combat. Two
+shots that touch cancel each other, producing the accepted burst, twelve
+smaller visual Fireballs and an expanding 128-unit shockwave over 0.35 seconds.
+Each reached player takes half the tuned Fireball damage once (12.5 HP with
+current tuning), including both casters. Normal spawn protection applies;
+there is no push or additional self-damage reduction. Mini-Fireballs are visual
+and do not create more clashes. Normal player/terrain impacts retain their art.
 
-```sh
-./run.sh --bevy --fireball-clash
-```
-
-The launcher enables dummy firing. Aim at the dummy and hold F/click to meet
-its incoming Fireballs. Two shots that touch cancel each other, producing a
-central burst, twelve smaller visual Fireballs and an expanding pressure wave.
-The expanding 128-unit shockwave deals half the tuned Fireball damage once to
-each player it reaches: 12.5 with the current 25-damage Fireball, including both
-casters. Normal spawn protection applies; there is no extra self-damage reduction
-or push. The smaller Fireballs are visual only and do not spawn further clashes.
-Ordinary wall/player impacts keep the existing baseline. HP displays one decimal
-place so half-damage hits are visible.
-
-F6 toggles the experiment in practice (also available in the offline window).
-R resets the arena while preserving the selected mode; T re-enables dummy fire
-after reset. The CLI flag is rejected for LAN sessions. The experiment is not
-an accepted combat change and is intentionally absent from network state.
+Run `./run.sh --bevy`; press T to enable the dummy, aim toward it and hold cast.
+The experiment flag/toggle have been removed. LAN protocol v3 carries clash
+position, remaining time and visual seed, with the host deciding every hit.
+The HUD displays fractional HP for half-damage feedback.
 
 ## Organization
 
@@ -149,7 +141,7 @@ Impacts now play a quick burst and lingering cosmetic residue (1.10s total),
 occluded by terrain. Confirmed Fireball damage starts a 0.65s player overlay
 with warm flash, little flame licks and clothing embers that follow movement.
 The effect refreshes on another hit and clears on defeat/respawn, without
-ongoing damage. LAN protocol v2 carries that authoritative feedback timer.
+ongoing damage. LAN protocol v3 carries that authoritative feedback timer.
 
 Simulation uses 120 ticks/second, world Y increases upward, and player collision
 bounds are 32 × 54 world units centered on `Body.position`. Input edges remain
@@ -170,11 +162,11 @@ initialization/presentation failures and early interruption return a nonzero exi
 code. Minimized zero-size surfaces do not count as presented frames. The window
 runner limits redraws to approximately 60 Hz.
 
-All 77 tests pass: 51 gameplay cases, ten experimental-clash cases, five
+All 77 tests pass: 51 gameplay cases, ten clash cases, five
 frame/input cases and eleven desktop
 CLI/render cases, including 12,000 simulation ticks of repeated combat. The
 desktop runner builds and produces a reviewed
-1280 × 720 snapshot. The full Bevy adapter also passes twelve tests and strict
+1280 × 720 snapshot. The full Bevy adapter also passes thirteen tests and strict
 Clippy and launches successfully through approved desktop access. Ordinary
 sandbox execution still cannot access the display. Human playtesting is still
 required; automated tests and window startup do not establish gameplay feel.

@@ -6,16 +6,14 @@ map artwork remain pending.
 
 ## Current work
 
-### Fireball clash — optional experiment
+### Fireball clash — accepted and integrated
 
-The user proposed a separate Fireball-on-Fireball collision that bursts into
-smaller Fireballs and a shockwave, explicitly as an idea to test. The
-[spell lab](godot-spells/README.md) now has `--play-clash` and separate source
-scenes/wave exports. The user liked the look and requested half-Fireball damage
-from the pressure wave, once per player reached including the casters. Twelve
-outgoing mini-Fireballs remain visual. The accepted player/wall impact stays intact.
-The solo game exposes it through `--fireball-clash` or F6; it remains off by
-default and is not a final gameplay decision.
+The user approved Fireball-on-Fireball clashes as part of normal combat. The
+[spell lab](godot-spells/README.md) retains the source and `--play-clash` preview.
+Two Fireballs produce the accepted burst, twelve visual mini-Fireballs and a
+shockwave dealing half-Fireball damage once per reached player, including the
+casters. The mechanic is enabled in solo/LAN play with host-authored damage and
+replicated clash visuals. Casting/launch remains separate future art work.
 
 ### Fireball flight — finished and integrated
 

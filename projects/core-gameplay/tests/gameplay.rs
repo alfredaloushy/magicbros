@@ -1285,6 +1285,15 @@ fn repeated_combat_remains_finite_and_entities_are_bounded() {
     assert_eq!(snapshot.actors.len(), 2);
     assert!(snapshot.projectiles.len() < 20);
     assert!(snapshot.effects.len() < 20);
+    assert!(snapshot.clashes.len() < 20);
+    assert!(
+        snapshot
+            .clashes
+            .iter()
+            .all(|clash| clash.position.is_finite()
+                && clash.left > 0.0
+                && clash.left <= wild_magic_core::clash::CLASH_VISUAL_TIME)
+    );
     for view in snapshot.actors {
         assert!(view.body.position.is_finite());
         assert!(view.body.velocity.is_finite());

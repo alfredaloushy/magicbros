@@ -62,7 +62,7 @@ prediction or lockstep claim. Bevy Entity values remain process-local.
   the struck actor. Clothing flecks and the overlay move with the current body
   position; impact residue stays at the world-space blast location. Do not infer
   hits from overlapping art. This is not a burn,
-  stun or damage-over-time mechanic. Protocol v2 carries the new timer.
+  stun or damage-over-time mechanic. Protocol v3 carries the new timer.
 - Use `Actor.aim`, body velocity/grounded, dash state, health, hit flash, protection
   and generation to select animation. Cosmetics must not modify collision.
 - `Actor.air_dash_available` is a single charge restored by ground/platform contact
@@ -92,16 +92,15 @@ prediction or lockstep claim. Bevy Entity values remain process-local.
 
 ## Multiplayer
 
-The optional Fireball-clash trial is local to practice. `Snapshot.clashes` and
-`clash_experiment` expose its cosmetic state to the local renderer; the LAN DTO
-deliberately excludes both and received views default them to empty/false.
-`Session` rejects enabling it outside practice, and the Bevy CLI rejects combining
-`--fireball-clash` with host/join. No protocol-version change is needed for this
-local experiment. Its smaller Fireballs are visual; the expanding pressure wave
-deals `fire_damage * 0.5` once per reached actor, including both casters, without
-knockback or self-damage reduction. Normal protection blocks it. The 0.35s
-expansion follows the same radius curve as the art, reaching 128 world units.
-Each clash tracks consumed actor contacts so lingering residue cannot re-hit.
+Fireball clashes are always active in the shared simulation. `Snapshot.clashes`
+contains host-created clash state; protocol v3 sends only position, remaining
+lifetime and visual seed. The per-actor damage history stays private to the
+host. Clients reconstruct render-only clashes and do not simulate their hits.
+
+The smaller Fireballs are visual. The expanding wave deals `fire_damage * 0.5`
+once per reached actor, including both casters, without push or self-damage
+reduction. Normal protection blocks it. Its 0.35s radius curve reaches 128
+world units and matches the art. Residue cannot apply later damage.
 
 - Implemented in `projects/multiplayer`: one authoritative host and one client;
   host or client departure ends the prototype session.

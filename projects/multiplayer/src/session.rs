@@ -173,18 +173,7 @@ impl Session {
 
     pub fn reset_practice(&mut self) {
         if self.practice {
-            let clash_experiment = self.view.clash_experiment;
             *self = Self::new(Mode::Practice).unwrap();
-            self.set_fireball_clash_experiment(clash_experiment);
-        }
-    }
-    pub fn set_fireball_clash_experiment(&mut self, enabled: bool) -> bool {
-        if let State::Practice(simulation) = &mut self.state {
-            simulation.set_fireball_clash_experiment(enabled);
-            self.view = simulation.snapshot();
-            true
-        } else {
-            false
         }
     }
     pub fn toggle_dummy(&mut self) {
@@ -440,6 +429,13 @@ impl Client {
                         || frame.players[1].actor.slot != 1
                         || frame.shots.len() > 128
                         || frame.effects.len() > 128
+                        || frame.clashes.len() > 128
+                        || frame.clashes.iter().any(|clash| {
+                            !clash.position.is_finite()
+                                || !clash.left.is_finite()
+                                || clash.left <= 0.0
+                                || clash.left > wild_magic_core::clash::CLASH_VISUAL_TIME
+                        })
                         || frame.platforms.len() > 64
                         || frame.tuning.validate().is_err()
                     {

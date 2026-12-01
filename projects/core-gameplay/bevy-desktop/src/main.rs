@@ -39,27 +39,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     if args.iter().any(|a| a == "--help" || a == "-h") {
         println!(
-            "Wild Magic Academy\n\nSolo practice: ./run.sh --bevy\nHost: ./run.sh --bevy --host [IP:PORT]\nJoin: ./run.sh --bevy --join HOST_IP[:PORT]\nPractice experiment: --fireball-clash (F6 toggles; half-damage wave, visual mini-fireballs).\nDefault TCP port: 24560\nLAN gameplay continues when unfocused; your controls are cleared."
+            "Wild Magic Academy\n\nSolo practice: ./run.sh --bevy\nHost: ./run.sh --bevy --host [IP:PORT]\nJoin: ./run.sh --bevy --join HOST_IP[:PORT]\nDefault TCP port: 24560\nLAN gameplay continues when unfocused; your controls are cleared."
         );
         return Ok(());
     }
-    let (mode, capture, clash_experiment) = parse_launch(args)?;
+    let (mode, capture) = parse_launch(args)?;
     let capture_name = match mode {
         Mode::Practice => "practice",
         Mode::Host(_) => "host",
         Mode::Join(_) => "client",
     };
     let title = match mode {
-        Mode::Practice if clash_experiment => "Fireball Clash Experiment",
         Mode::Practice => "Core Gameplay Lab",
         Mode::Host(_) => "LAN Host / Player 1",
         Mode::Join(_) => "LAN Client / Player 2",
     };
-    let mut session = Session::new(mode)?;
-    if clash_experiment {
-        session.set_fireball_clash_experiment(true);
-        session.toggle_dummy();
-    }
+    let session = Session::new(mode)?;
     println!("{}", session.status());
     App::new()
         .add_plugins(
@@ -102,15 +97,10 @@ fn capture_window(mut capture: ResMut<Capture>, lab: Res<Lab>, mut commands: Com
     }
 }
 
-fn parse_launch(mut args: Vec<String>) -> Result<(Mode, bool, bool), String> {
+fn parse_launch(mut args: Vec<String>) -> Result<(Mode, bool), String> {
     let capture = args.iter().any(|a| a == "--capture");
-    let clash = args.iter().any(|a| a == "--fireball-clash");
-    args.retain(|a| a != "--capture" && a != "--fireball-clash");
-    let mode = Mode::parse(args)?;
-    if clash && mode != Mode::Practice {
-        return Err("--fireball-clash is an optional solo-practice experiment".into());
-    }
-    Ok((mode, capture, clash))
+    args.retain(|a| a != "--capture");
+    Ok((Mode::parse(args)?, capture))
 }
 
 fn setup(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
@@ -168,10 +158,6 @@ fn update(
         if keys.just_pressed(KeyCode::KeyG) {
             lab.session.toggle_dummy_spell();
         }
-        if keys.just_pressed(KeyCode::F6) {
-            let enabled = !lab.session.view().clash_experiment;
-            lab.session.set_fireball_clash_experiment(enabled);
-        }
         if let Some(cursor) = window.cursor_position()
             && let Ok(world) = camera.0.viewport_to_world_2d(camera.1, cursor)
         {
@@ -228,18 +214,73 @@ mod tests {
     use wild_magic_lan::protocol::Frame;
 
     #[test]
-    fn clash_launch_is_explicit_and_rejects_lan_modes() {
+    fn normal_clash_visuals_and_damage_match_the_lan_presentation() {
+        let mut simulation = Simulation::duel();
+        for (entity, x) in [(simulation.local_player, -80.0), (simulation.dummy, 80.0)] {
+            simulation
+                .world
+                .get_mut::<wild_magic_core::model::Actor>(entity)
+                .unwrap()
+                .protection = 0.0;
+            simulation
+                .world
+                .get_mut::<wild_magic_core::model::Body>(entity)
+                .unwrap()
+                .position
+                .x = x;
+        }
+        simulation.step_players([
+            PlayerCommand {
+                cast: true,
+                aim_world: glam::Vec2::new(80.0, -233.0),
+                ..default()
+            },
+            PlayerCommand {
+                cast: true,
+                aim_world: glam::Vec2::new(-80.0, -233.0),
+                ..default()
+            },
+        ]);
+        for _ in 0..80 {
+            let snapshot = simulation.snapshot();
+            if snapshot.actors.iter().all(|a| a.actor.health == 87.5) {
+                assert!(!snapshot.clashes.is_empty());
+                let view = Frame::from_snapshot(&snapshot, 0).view();
+                let draw = |state: &wild_magic_core::model::Snapshot| {
+                    render::draw_session(
+                        state,
+                        glam::Vec2::ZERO,
+                        true,
+                        "BEVY",
+                        0,
+                        false,
+                        "CONNECTED",
+                    )
+                };
+                assert_eq!(draw(&snapshot), draw(&view));
+                return;
+            }
+            simulation.step_players([PlayerCommand::default(); 2]);
+        }
+        panic!("normal Fireballs never produced the accepted half-damage clash");
+    }
+
+    #[test]
+    fn launch_uses_normal_combat_for_solo_and_lan() {
         let args = |values: &[&str]| values.iter().map(|s| s.to_string()).collect();
+        assert_eq!(parse_launch(args(&[])).unwrap(), (Mode::Practice, false));
         assert_eq!(
-            parse_launch(args(&[])).unwrap(),
-            (Mode::Practice, false, false)
+            parse_launch(args(&["--capture"])).unwrap(),
+            (Mode::Practice, true)
         );
-        assert_eq!(
-            parse_launch(args(&["--fireball-clash", "--capture"])).unwrap(),
-            (Mode::Practice, true, true)
-        );
-        assert!(parse_launch(args(&["--fireball-clash", "--host"])).is_err());
-        assert!(parse_launch(args(&["--fireball-clash", "--join", "127.0.0.1"])).is_err());
+        assert!(matches!(
+            parse_launch(args(&["--host"])).unwrap().0,
+            Mode::Host(_)
+        ));
+        assert!(matches!(
+            parse_launch(args(&["--join", "127.0.0.1"])).unwrap().0,
+            Mode::Join(_)
+        ));
     }
 
     #[test]

@@ -12,6 +12,7 @@ are the intended targets; the current prototype runs on desktop.
 - Quick-cast Fireball and Gust, damage, protection, defeat and automatic respawn.
 - Godot-authored animated pixel Fireball with a bright core and organic ember trail.
 - Fireball impact burst, lingering residue and attached player fire-hit embers.
+- Fireball-on-Fireball clashes with a half-damage shockwave and visual mini-Fireballs.
 - Gust projectile returns, strong airborne launch and a temporary movement slow.
 - A practice dummy with switchable Fireball/Gust for local playtesting.
 - Two-player desktop LAN hosting/joining with authoritative shared combat state.
@@ -37,10 +38,6 @@ window/graphics library paths on NixOS.
 See the [core README](projects/core-gameplay/README.md) for controls, limitations,
 and separate Bevy adapter checks. Follow [PLAYTEST.md](projects/core-gameplay/PLAYTEST.md)
 for manual validation.
-
-Optional solo idea test: `./projects/core-gameplay/run.sh --bevy --fireball-clash`.
-Two colliding Fireballs produce a burst, smaller visual Fireballs and a shockwave.
-F6 toggles the trial. It is off by default and is not a final combat decision.
 
 For multiplayer, start these in separate terminals from the repository root:
 

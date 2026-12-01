@@ -95,26 +95,23 @@ checks. PNG/RGBA/JSON/Rust exports live under `../exports/spells/`.
 These are integrated baselines for further adjustment. Casting/launch remains
 the next separate piece of Fireball animation.
 
-## Fireball-on-Fireball clash — experiment, not final
+## Fireball-on-Fireball clash — accepted normal combat
 
-The user proposed this specifically for two Fireballs colliding with each other.
-It is separate from the approved wall/player impact baseline. The first test
-consumes the two original shots and shows a burst, twelve smaller visual
-Fireballs in all directions and a fast expanding shockwave. The user approved
-the look and requested damage from the wave: each reached player takes half a
-normal Fireball hit once, including the casters (12.5 HP with current tuning).
-The smaller Fireballs remain cosmetic; the wave adds no push or recursive blasts.
+The user approved this mechanic for the actual game. Fireballs now clash by
+default in solo and LAN combat: both originals are consumed, the central burst
+sends twelve smaller visual Fireballs outward, and a 0.35s shockwave expands to
+128 units. Each player reached takes half a normal Fireball hit once, including
+the casters (12.5 HP with current tuning). Spawn protection applies. The smaller
+Fireballs remain cosmetic; the wave adds no push or recursive explosions.
 
-`spell-godot.sh --play-clash` opens a two-shot approach/contact preview; Space,
-R and 1/2 control pause, replay and slow/normal speed. `--clash` opens its source
-scene. `fireball_clash.gd` reuses the existing flight and impact assets, while
-`fireball_clash_wave.gd` owns the pressure-wave clip. `--export-clash` bakes only
-the new wave (20 transparent 144 x 144 frames, pivot (72, 72), source radius 64)
-to `fireball-clash-wave-v1.*`; it leaves the baseline exports alone.
-`--capture-clash` captures three actual GPU-rendered review phases to the cache.
+`spell-godot.sh --play-clash` opens the two-shot authoring preview; Space, R and
+1/2 control pause, replay and slow/normal speed. `--clash` opens its source scene.
+`fireball_clash.gd` reuses the flight/impact assets; `fireball_clash_wave.gd` owns
+the wave clip. `--export-clash` bakes 20 transparent 144 x 144 wave frames, pivot
+(72, 72), source radius 64, into `fireball-clash-wave-v1.*`. `--capture-clash`
+saves three native GPU phases to the ignored review cache.
 
-The game trial launches with `projects/core-gameplay/run.sh --bevy --fireball-clash`.
-F6 toggles it for comparison. It is local to solo practice and disabled by
-default; ordinary impacts and LAN combat retain the baseline. Visual fragment
-paths have varied speed/angle/lifetime and stop at terrain. Acceptance, balance
-and further damage/force tuning remain open decisions; this is still optional.
+The normal game launch is `projects/core-gameplay/run.sh --bevy`. Clashes are
+part of the shared simulation, with protocol v3 sending presentation state to
+LAN clients. The host alone tracks once-only wave hits. Both peers need the
+same revision. The Godot workshop previews art; actual combat is decided in Bevy.

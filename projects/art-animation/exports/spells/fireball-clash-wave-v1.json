@@ -1,7 +1,7 @@
 {
+	"accepted": true,
 	"columns": 4,
 	"duration_seconds": 0.35,
-	"experimental": true,
 	"format": "RGBA8",
 	"frame_height": 144,
 	"frame_width": 144,
