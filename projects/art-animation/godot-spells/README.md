@@ -26,9 +26,14 @@ animated silhouette and detached embers; `workshop.gd` owns preview travel
 and controls. Preview travel speed is an authoring aid, not gameplay tuning.
 
 The current draft uses a seven-pixel radius, a warm white/yellow/orange/red
-palette and a 24-pixel flame tail (shortened from 30 after user feedback).
-Embers increased from nine to fourteen, with a separate 24-pixel travel distance
-and 0.65-second lifetime, keeping a denser particle trail closer to the flame.
+palette and a 20-pixel flame tail (shortened from 30, then 24 after user feedback).
+Fourteen ember emitters keep the separate 24-pixel travel envelope and 0.65s
+base lifetime. The user found the evenly spaced paired paths artificial, so
+each emitter now has an independent birth offset and period. Each new fragment
+varies its lifetime, reach, drift, curl, size and cooling, with drag and small
+gaps between births. Sparks draw behind the flame and emerge from its edges.
+Seeded variation makes restart and captures repeatable without repeating every
+particle's path on its next birth. The overall ember trail remains compact.
 These are provisional: the user has selected pixel
 fire, bright core, embers and flight-first work; specific silhouette/palette
 choices and visual motion acceptance remain pending. Continue asking for art

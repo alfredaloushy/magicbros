@@ -17,10 +17,12 @@ and tail are provisional; silhouette/palette choices and user motion approval
 remain pending. Casting, impact, sprite export and Bevy integration follow
 later. See the [spell lab guide](projects/art-animation/godot-spells/README.md).
 
-Latest Fireball feedback: shorten the flame tail slightly and add more ember
-particles with a shorter trail. The draft now uses a 24px flame tail (was 30),
-14 embers (was 9), and independent 24px ember travel with a 0.65s lifetime.
-Visual acceptance of this revision remains pending.
+Latest Fireball feedback: the evenly spaced ember paths looked artificial;
+make them organic, retain the compact trail, and shorten the flame again.
+The draft now uses a 20px flame tail (previously 30, then 24), with 14 ember
+emitters in the existing 24px trail envelope. Independent birth timing and
+per-birth variation in lifetime, reach, drift, curl, size and cooling replace
+the paired paths. Visual acceptance of this revision remains pending.
 
 ### Previous milestone: original reference mage separated and animated in Godot
 

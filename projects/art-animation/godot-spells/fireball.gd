@@ -3,7 +3,7 @@ extends Node2D
 ## One native pixel per drawn cell. Preview-only motion; no combat behavior.
 
 @export_range(4.0, 16.0, 0.5) var radius: float = 7.0
-@export_range(12.0, 64.0, 1.0) var tail_length: float = 24.0
+@export_range(12.0, 64.0, 1.0) var tail_length: float = 20.0
 @export_range(0, 64, 1) var ember_count: int = 14
 @export_range(4.0, 64.0, 1.0) var ember_trail_length: float = 24.0
 @export_range(0.1, 2.0, 0.05) var ember_lifetime: float = 0.65
@@ -33,6 +33,7 @@ func restart() -> void:
 	queue_redraw()
 
 func _draw() -> void:
+	_draw_embers()
 	var phase := float(int(floor(elapsed * frames_per_second)) % 12) * TAU / 12.0
 	for y in range(-int(radius) - 5, int(radius) + 6):
 		for x in range(-int(tail_length) - 2, int(radius) + 2):
@@ -57,13 +58,40 @@ func _draw() -> void:
 			if depth > 0.67: color = core_color
 			if depth > 0.85: color = hot_color
 			draw_rect(Rect2(Vector2(x, y), Vector2.ONE), color)
-	# Detached embers drift backwards and fade to the outer flame palette.
+
+func _draw_embers() -> void:
+	# Each emitter has its own timing; each birth gets fresh, repeatable variation.
+	# Drawing behind the flame lets sparks emerge from it instead of popping over it.
+	var random := RandomNumberGenerator.new()
 	for i in ember_count:
-		var age := fposmod(elapsed / ember_lifetime + float(i) / float(ember_count), 1.0)
-		var side := -1.0 if i % 2 == 0 else 1.0
-		var x := -radius - age * ember_trail_length
-		var y := side * (2.0 + age * (4.0 + float(i % 3)))
-		y += sin(float(i) * 2.1 + age * 5.0) * 1.5
-		var size := 2.0 if age < 0.3 and i % 3 == 0 else 1.0
-		var color := gold_color if age < 0.3 else orange_color if age < 0.65 else outer_color
-		draw_rect(Rect2(Vector2(floor(x), floor(y)), Vector2.ONE * size), color)
+		random.seed = 17389 + i * 104729
+		var period := ember_lifetime * random.randf_range(0.85, 1.35)
+		var local_time := elapsed + random.randf_range(0.0, period)
+		var birth := int(floor(local_time / period))
+		random.seed = 7919 + i * 104729 + birth * 130363
+		var lifetime := period * random.randf_range(0.80, 0.99)
+		var age := fposmod(local_time, period) / lifetime
+		if age >= 1.0:
+			continue
+		var start_x := -radius * random.randf_range(0.9, 1.8)
+		var start_y := random.randf_range(-radius * 0.8, radius * 0.8)
+		var reach := (radius + ember_trail_length + start_x) * random.randf_range(0.60, 1.0)
+		var drift := random.randf_range(-4.0, 3.0)
+		var curl_phase := random.randf_range(0.0, TAU)
+		var curl_rate := random.randf_range(2.0, 5.0)
+		var curl_strength := random.randf_range(0.5, 2.0)
+		var spread := random.randf_range(-3.0, 1.5)
+		# Drag slows horizontal drift; independent curls and buoyancy bend each path.
+		var travel := (1.0 - exp(-1.6 * age)) / (1.0 - exp(-1.6))
+		var x := start_x - reach * travel
+		var curl := (sin(curl_phase + age * curl_rate) - sin(curl_phase)) * curl_strength
+		var y := start_y + drift * age + spread * age * age + curl
+		var heat := clampf(age + random.randf_range(-0.12, 0.12), 0.0, 1.0)
+		var color := gold_color if heat < 0.18 else orange_color if heat < 0.48 else flame_color if heat < 0.72 else outer_color
+		var point := Vector2(floor(x), floor(y))
+		draw_rect(Rect2(point, Vector2.ONE), color)
+		# Occasional hot fragments shrink to a single pixel as they cool.
+		if random.randf() < 0.28 and age < 0.45:
+			draw_rect(Rect2(point + Vector2.RIGHT, Vector2.ONE), color)
+			if random.randf() < 0.4:
+				draw_rect(Rect2(point + Vector2.DOWN, Vector2.ONE), flame_color)
