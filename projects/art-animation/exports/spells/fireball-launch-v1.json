@@ -1,0 +1,20 @@
+{
+	"columns": 4,
+	"duration_seconds": 0.18,
+	"format": "RGBA8",
+	"frame_height": 56,
+	"frame_width": 64,
+	"frames": 16,
+	"height": 224,
+	"image": "fireball-launch-v1.png",
+	"loop": false,
+	"pivot": {
+		"x": 28,
+		"y": 28
+	},
+	"pixels": "fireball-launch-v1.rgba",
+	"scale": "One world unit per native pixel; hand pivot, rotate along cast aim.",
+	"source": "../../godot-spells/fireball_launch.tscn",
+	"timing": "Normalize authoritative effect elapsed time to the clip; never wrap.",
+	"width": 256
+}

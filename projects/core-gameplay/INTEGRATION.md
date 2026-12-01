@@ -48,8 +48,15 @@ prediction or lockstep claim. Bevy Entity values remain process-local.
   Sample with remaining projectile lifetime and stable ID, rotating around the
   head pivot using velocity. Reflections keep the flame with a teal return ring.
   PNG/JSON are the portable handoff; raw RGBA and generated Rust constants embed
-  the same pixels into both current desktop renderers. Casting remains separate
-  presentation work.
+  the same pixels into both current desktop renderers.
+- `EffectKind::FireballLaunch { direction, slot, generation }` is emitted once
+  per confirmed Fireball cast, with 0.18s authoritative remaining time. Sample
+  `fireball-launch-v1` once: sixteen 64 x 56 frames, pivot (28, 28), scale 1,
+  rotate along cast aim. Attach to the current living matching-generation
+  caster at body position + cast direction * 23. Motes gather from nearby air,
+  feed the core and shed into the release. Do not delay projectile spawning,
+  infer launch from existing shots, restart on receipt, or replay on reflection.
+  Immediate surface hits can retain the cosmetic launch after the shot is gone.
 - Fireball impacts use `fireball-impact-v1`: 44 frames, 80 x 80, pivot (40, 40),
   source radius 32. Scale by the effect's actual blast radius / 32, normalize
   its authoritative lifetime and play once. The fast burst remains 0.28s;
@@ -62,7 +69,7 @@ prediction or lockstep claim. Bevy Entity values remain process-local.
   the struck actor. Clothing flecks and the overlay move with the current body
   position; impact residue stays at the world-space blast location. Do not infer
   hits from overlapping art. This is not a burn,
-  stun or damage-over-time mechanic. Protocol v3 carries the new timer.
+  stun or damage-over-time mechanic. Protocol v4 carries the timer.
 - Use `Actor.aim`, body velocity/grounded, dash state, health, hit flash, protection
   and generation to select animation. Cosmetics must not modify collision.
 - `Actor.air_dash_available` is a single charge restored by ground/platform contact
@@ -86,14 +93,14 @@ prediction or lockstep claim. Bevy Entity values remain process-local.
   remains active. Both launch/slow timers clear on defeat/respawn; protection
   blocks application. Other hits retain additive impulse behavior. Replicate this
   timer alongside velocity to avoid clients steering out of the authoritative hit.
-- `EffectKind` describes Fireball explosions and Gust direction/range. Replace
+- `EffectKind` describes Fireball launches, explosions and Gust direction/range. Replace
   the placeholder renderer, preserving those gameplay dimensions.
 - Establish an in-motion pixel density test before producing full sprite sets.
 
 ## Multiplayer
 
 Fireball clashes are always active in the shared simulation. `Snapshot.clashes`
-contains host-created clash state; protocol v3 sends only position, remaining
+contains host-created clash state; protocol v4 sends only position, remaining
 lifetime and visual seed. The per-actor damage history stays private to the
 host. Clients reconstruct render-only clashes and do not simulate their hits.
 

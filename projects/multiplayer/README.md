@@ -43,10 +43,12 @@ library paths and project-local Cargo cache.
 
 ## Architecture
 
-Protocol v3 includes host-created Fireball clashes and the fire-hit feedback timer.
+Protocol v4 includes host-created Fireball launches, clashes and the fire-hit feedback timer.
 Both computers should use the same repository revision. Damage still resolves
 once at contact; clash waves apply one half-strength hit per reached player.
-Clash visuals are replicated from the host; residue/attached embers add no burn damage.
+Launch effects retain their authoritative age and caster generation; reflections
+do not replay casting. Clash visuals are replicated from the host;
+residue/attached embers add no burn damage.
 
 - Host: 120 simulation ticks/second, existing core systems and tuning.
 - Client: up to 60 control messages/second; host snapshots: 30/second.
@@ -66,11 +68,12 @@ See [PROTOCOL.md](PROTOCOL.md) for packet and lifecycle details.
 ./projects/multiplayer/check.sh
 ```
 
-Formatting, sixteen tests and strict Clippy pass. Seven tests use real loopback
+Formatting, seventeen tests and strict Clippy pass. Eight tests use real loopback
 TCP sockets and need network execution permission in managed environments. They
 verify movement, snapshot agreement, Fireball damage/defeat/respawn, Gust launch/
 slow/returns, focus behavior, disconnects, third-player rejection, protocol mismatch
-and fragmented/oversized frames. Other tests cover replay/generation protection,
+and fragmented/oversized frames. The launch test verifies both players receive
+one aging effect per cast and clear it without replay. Other tests cover replay/generation protection,
 stalled controls, two-player simulation and serialization.
 
 Core checks and full Bevy tests/build pass too. Two actual Bevy windows connected

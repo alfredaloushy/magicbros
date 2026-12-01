@@ -202,6 +202,18 @@ fn snapshots_roundtrip_all_combat_state_without_ecs_entity_ids() {
     assert_eq!(frame.shots[0].original_slot, 0);
     let view = frame.view();
     assert_eq!(view.projectiles[0].id, 1);
+    assert!(matches!(
+        view.effects[0].kind,
+        wild_magic_core::model::EffectKind::FireballLaunch {
+            slot: 0,
+            generation: 0,
+            ..
+        }
+    ));
+    assert_eq!(
+        view.effects[0].left,
+        wild_magic_core::model::FIREBALL_LAUNCH_VISUAL_TIME
+    );
     assert_eq!(view.actors[0].actor.fire_hit_left, 0.4);
     assert_eq!(view.tuning.gust_launch_time, 0.2);
     assert!(view.actors[1].actor.air_dash_available);

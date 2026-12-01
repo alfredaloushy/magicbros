@@ -160,8 +160,17 @@ impl Default for Arena {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub enum EffectKind {
     Explosion,
-    Gust { direction: Vec2 },
+    Gust {
+        direction: Vec2,
+    },
+    FireballLaunch {
+        direction: Vec2,
+        slot: u8,
+        generation: u32,
+    },
 }
+
+pub const FIREBALL_LAUNCH_VISUAL_TIME: f32 = 0.18;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Effect {

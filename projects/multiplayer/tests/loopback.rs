@@ -90,12 +90,65 @@ impl Pair {
             assert_eq!(a.reflected, b.reflected);
         }
         assert_eq!(host.clashes.len(), client.clashes.len());
+        assert_eq!(
+            serde_json::to_value(&host.effects).unwrap(),
+            serde_json::to_value(&client.effects).unwrap()
+        );
         for (a, b) in host.clashes.iter().zip(&client.clashes) {
             assert_eq!(a.position, b.position);
             assert_eq!(a.left, b.left);
             assert_eq!(a.seed, b.seed);
         }
     }
+}
+
+#[test]
+fn both_peers_receive_one_aged_launch_per_confirmed_cast_then_clear_it() {
+    use wild_magic_core::model::EffectKind;
+    let mut pair = Pair::new();
+    pair.host_input.command.aim_world = Vec2::new(-600.0, -100.0);
+    pair.client_input.command.aim_world = Vec2::new(600.0, -100.0);
+    pair.host_input.press_cast();
+    pair.client_input.press_cast();
+    let mut seen = [false; 2];
+    let mut ages = [None; 2];
+    let mut last_tick = 0;
+    for _ in 0..65 {
+        pair.pump(1);
+        pair.assert_agreement();
+        let view = pair.client.view();
+        if view.diagnostics.tick == last_tick {
+            continue;
+        }
+        last_tick = view.diagnostics.tick;
+        let mut counts = [0; 2];
+        for effect in &view.effects {
+            if let EffectKind::FireballLaunch {
+                slot, generation, ..
+            } = effect.kind
+            {
+                let slot = slot as usize;
+                assert_eq!(generation, view.actors[slot].actor.generation);
+                counts[slot] += 1;
+                seen[slot] = true;
+                if let Some(previous) = ages[slot] {
+                    assert!(effect.left < previous);
+                }
+                ages[slot] = Some(effect.left);
+            }
+        }
+        assert!(counts.into_iter().all(|count| count <= 1));
+    }
+    assert_eq!(seen, [true, true]);
+    assert_eq!(pair.client.view().diagnostics.casts, 2);
+    assert!(
+        !pair
+            .client
+            .view()
+            .effects
+            .iter()
+            .any(|effect| matches!(effect.kind, EffectKind::FireballLaunch { .. }))
+    );
 }
 
 #[test]

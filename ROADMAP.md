@@ -51,7 +51,8 @@ Owners: art/animation and UI/audio, with core integration.
 - [ ] Build one wizard with idle/run/jump/dash/cast/hit/defeat animation.
 - [ ] Replace Fireball/Gust placeholders with readable spell and impact effects.
   Fireball flight is finished; impact/residue/player-hit baselines are integrated
-  on desktop. Casting, Gust artwork and phone readability checks remain pending.
+  on desktop. Casting/launch has an integrated air-gathering baseline under
+  review. Gust artwork and phone readability checks remain pending.
 - [ ] Add Gust recoil/tumble, contact burst and launch trail while preserving its
   accepted force. Connect presentation to confirmed gameplay events.
 - [ ] Add spell/impact sounds and restrained optional camera shake/vibration.
@@ -157,7 +158,9 @@ build output and signing material out of Git.
 Fireball flight and the impact/residue/player-hit baseline are integrated into
 the desktop game. The user accepted the burst and requested organic residue
 and clothing embers that follow the player; those are ready for playtesting.
-Choose casting/launch or Gust for the next spell-art milestone. Character work
+Casting/launch now has an integrated baseline: nearby air motes gather at the
+hand, then a brief flame release sheds sparks. Review its latest transition
+in Godot and game before further polish. Gust artwork can follow. Character work
 remains set aside. The user paused milestone 1's physical Wi-Fi test until a
 second computer is ready; its pass condition remains pending.
 

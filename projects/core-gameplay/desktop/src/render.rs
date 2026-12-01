@@ -18,6 +18,8 @@ mod fireball_asset;
 mod hit_asset;
 #[path = "../../../art-animation/exports/spells/fireball-impact-v1.rs"]
 mod impact_asset;
+#[path = "../../../art-animation/exports/spells/fireball-launch-v1.rs"]
+mod launch_asset;
 #[path = "../../../art-animation/exports/spells/fireball-clash-wave-v1.rs"]
 mod wave_asset;
 
@@ -57,6 +59,13 @@ const WAVE_CLIP: EffectClip = EffectClip {
     columns: wave_asset::COLUMNS,
     frames: wave_asset::FRAMES,
     pixels: wave_asset::PIXELS,
+};
+const LAUNCH_CLIP: EffectClip = EffectClip {
+    size: [launch_asset::WIDTH, launch_asset::HEIGHT],
+    pivot: [launch_asset::PIVOT_X, launch_asset::PIVOT_Y],
+    columns: launch_asset::COLUMNS,
+    frames: launch_asset::FRAMES,
+    pixels: launch_asset::PIXELS,
 };
 
 pub fn screen_to_world(p: Vec2) -> Vec2 {
@@ -269,20 +278,43 @@ impl Canvas {
         }
     }
     fn effect_clip(&mut self, center: Vec2, scale: f32, progress: f32, art: &EffectClip) {
+        self.directed_clip(center, scale, progress, art, Vec2::X);
+    }
+    fn directed_clip(
+        &mut self,
+        center: Vec2,
+        scale: f32,
+        progress: f32,
+        art: &EffectClip,
+        direction: Vec2,
+    ) {
         if !scale.is_finite() || scale <= 0.0 || !progress.is_finite() {
             return;
         }
+        let forward = Vec2::new(direction.x, -direction.y).normalize_or(Vec2::X);
+        let across = Vec2::new(-forward.y, forward.x);
         let [width, height] = art.size;
         let pivot = Vec2::new(art.pivot[0] as f32, art.pivot[1] as f32);
-        let min = center - pivot * scale;
-        let max = min + Vec2::new(width as f32, height as f32) * scale;
+        let (min, max) = [
+            -pivot,
+            Vec2::new(width as f32, 0.0) - pivot,
+            Vec2::new(0.0, height as f32) - pivot,
+            Vec2::new(width as f32, height as f32) - pivot,
+        ]
+        .map(|p| center + (forward * p.x + across * p.y) * scale)
+        .into_iter()
+        .fold(
+            (Vec2::splat(f32::INFINITY), Vec2::splat(f32::NEG_INFINITY)),
+            |(min, max), p| (min.min(p), max.max(p)),
+        );
         // Impact is a one-shot: clamp to its transparent ending instead of looping.
         let frame = (progress.clamp(0.0, 1.0) * (art.frames - 1) as f32).round() as usize;
         let left = frame % art.columns * width;
         let top = frame / art.columns * height;
         for y in (min.y.floor() as i32).max(0)..(max.y.ceil() as i32).min(HEIGHT as i32) {
             for x in (min.x.floor() as i32).max(0)..(max.x.ceil() as i32).min(WIDTH as i32) {
-                let source = (Vec2::new(x as f32 + 0.5, y as f32 + 0.5) - center) / scale + pivot;
+                let delta = Vec2::new(x as f32 + 0.5, y as f32 + 0.5) - center;
+                let source = Vec2::new(delta.dot(forward), delta.dot(across)) / scale + pivot;
                 if !(0.0..width as f32).contains(&source.x)
                     || !(0.0..height as f32).contains(&source.y)
                 {
@@ -403,7 +435,7 @@ pub fn draw_session(
         let p = screen(effect.position);
         let progress = 1.0 - effect.left / effect.duration;
         match effect.kind {
-            EffectKind::Explosion => {}
+            EffectKind::Explosion | EffectKind::FireballLaunch { .. } => {}
             EffectKind::Gust { direction } => {
                 let facing = -direction.y.atan2(direction.x);
                 for radius in [0.35, 0.65, 1.0] {
@@ -485,6 +517,25 @@ pub fn draw_session(
         c.rect(p.x as i32 + eye_x, p.y as i32 - 12, 4, 4, 0x242032);
         let hand = p + Vec2::new(actor.aim.x, -actor.aim.y) * 23.0;
         c.circle(hand, 4.0, 0xf0c9a8);
+        for effect in &state.effects {
+            if let EffectKind::FireballLaunch {
+                direction,
+                slot,
+                generation,
+            } = effect.kind
+                && slot == actor.slot
+                && generation == actor.generation
+                && effect.duration > 0.0
+            {
+                c.directed_clip(
+                    screen(view.body.position + direction * 23.0),
+                    1.0,
+                    1.0 - effect.left / effect.duration,
+                    &LAUNCH_CLIP,
+                    direction,
+                );
+            }
+        }
         if actor.fire_hit_left > 0.0 {
             c.effect_clip(
                 p,
@@ -784,6 +835,69 @@ mod tests {
     }
 
     #[test]
+    fn launch_rotates_around_a_bright_hand_pivot_and_finishes_transparently() {
+        let center = Vec2::new(640.0, 360.0);
+        for direction in [Vec2::X, -Vec2::X, Vec2::Y, -Vec2::Y, Vec2::ONE] {
+            let mut canvas = Canvas::new();
+            canvas.directed_clip(center, 1.0, 0.0, &LAUNCH_CLIP, direction);
+            assert!(canvas.pixels[360 * WIDTH + 640] >> 16 > 240);
+            let onset = canvas.pixels.clone();
+            canvas.pixels.fill(0x161523);
+            canvas.directed_clip(center, 1.0, 0.4, &LAUNCH_CLIP, direction);
+            assert_ne!(canvas.pixels, onset);
+            canvas.pixels.fill(0x161523);
+            canvas.directed_clip(center, 1.0, 1.2, &LAUNCH_CLIP, direction);
+            assert!(canvas.pixels.iter().all(|&pixel| pixel == 0x161523));
+        }
+    }
+
+    #[test]
+    fn launch_tracks_the_caster_and_disappears_on_expiry_defeat_or_respawn() {
+        use wild_magic_core::model::{Effect, FIREBALL_LAUNCH_VISUAL_TIME};
+        let mut snapshot = Simulation::default().snapshot();
+        snapshot.effects.push(Effect {
+            position: snapshot.actors[0].body.position,
+            radius: 0.0,
+            left: FIREBALL_LAUNCH_VISUAL_TIME,
+            duration: FIREBALL_LAUNCH_VISUAL_TIME,
+            kind: EffectKind::FireballLaunch {
+                direction: Vec2::X,
+                slot: 0,
+                generation: 0,
+            },
+        });
+        for position in [Vec2::new(-220.0, -233.0), Vec2::new(90.0, -100.0)] {
+            snapshot.actors[0].body.position = position;
+            let lit = draw(&snapshot, Vec2::ZERO, true);
+            let mut plain = snapshot.clone();
+            plain.effects.clear();
+            let plain = draw(&plain, Vec2::ZERO, true);
+            let hand = screen(position + Vec2::X * 23.0);
+            let changed: Vec<_> = lit
+                .iter()
+                .zip(&plain)
+                .enumerate()
+                .filter(|(_, (a, b))| a != b)
+                .collect();
+            assert!(!changed.is_empty());
+            assert!(changed.iter().all(|(i, _)| {
+                (Vec2::new((i % WIDTH) as f32, (i / WIDTH) as f32) - hand).length() < 26.0
+            }));
+        }
+        for mode in 0..3 {
+            let mut hidden = snapshot.clone();
+            match mode {
+                0 => hidden.effects[0].left = 0.0,
+                1 => hidden.actors[0].actor.health = 0.0,
+                _ => hidden.actors[0].actor.generation += 1,
+            }
+            let lit = draw(&hidden, Vec2::ZERO, true);
+            hidden.effects.clear();
+            assert_eq!(lit, draw(&hidden, Vec2::ZERO, true));
+        }
+    }
+
+    #[test]
     fn fireball_art_keeps_its_bright_head_on_the_projectile_in_every_direction() {
         let center = Vec2::new(640.0, 360.0);
         for velocity in [Vec2::X, -Vec2::X, Vec2::Y, -Vec2::Y, Vec2::ONE] {
@@ -879,11 +993,16 @@ mod tests {
                 .any(|effect| matches!(effect.kind, EffectKind::Explosion))
             {
                 assert!(snapshot.projectiles.is_empty());
+                let impact = snapshot
+                    .effects
+                    .iter()
+                    .find(|effect| matches!(effect.kind, EffectKind::Explosion))
+                    .unwrap();
                 assert_eq!(
-                    snapshot.effects[0].duration,
+                    impact.duration,
                     wild_magic_core::model::FIREBALL_IMPACT_VISUAL_TIME
                 );
-                assert_eq!(snapshot.effects[0].radius, snapshot.tuning.fire_radius);
+                assert_eq!(impact.radius, snapshot.tuning.fire_radius);
                 let frame = draw(&snapshot, Vec2::ZERO, true);
                 let mut without_impact = snapshot.clone();
                 without_impact.effects.clear();

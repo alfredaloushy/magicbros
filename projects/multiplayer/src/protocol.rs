@@ -2,7 +2,7 @@ use glam::Vec2;
 use serde::{Deserialize, Serialize};
 use wild_magic_core::{Tuning, model::*};
 
-pub const VERSION: u32 = 3;
+pub const VERSION: u32 = 4;
 pub const DEFAULT_PORT: u16 = 24560;
 
 #[derive(Debug, Serialize, Deserialize)]

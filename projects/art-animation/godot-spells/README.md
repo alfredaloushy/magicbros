@@ -19,6 +19,10 @@ From the repository root:
 ./projects/art-animation/spell-godot.sh --play-impact # flight/hit/residue preview
 ./projects/art-animation/spell-godot.sh --export-impact # bake impact + player hit
 ./projects/art-animation/spell-godot.sh --capture-impact # GPU phase captures
+./projects/art-animation/spell-godot.sh --launch # edit the independent hand effect
+./projects/art-animation/spell-godot.sh --play-launch # air gather / release / flight
+./projects/art-animation/spell-godot.sh --export-launch # bake the hand clip
+./projects/art-animation/spell-godot.sh --capture-launch # GPU transition phases
 ```
 
 The workshop shows a 5x native study and a moving preview at the 1.25x game scale.
@@ -92,8 +96,40 @@ workshop is an art preview; the game decides actual hits.
 checks. PNG/RGBA/JSON/Rust exports live under `../exports/spells/`.
 `--capture-impact` captures three GPU-rendered review phases to the ignored cache.
 
-These are integrated baselines for further adjustment. Casting/launch remains
-the next separate piece of Fireball animation.
+These are integrated baselines for further adjustment.
+
+## Casting and launch — integrated baseline under visual review
+
+`fireball_launch.tscn` is a reusable hand-local effect independent of the wizard
+rig. Its 0.18s clip starts with scattered motes curling in from nearby air,
+feeding a growing bright core. Uneven flame lobes stretch toward the departing
+shot and break apart at different times; a few backward sparks cool away. The
+initial solid wedge was rejected as artificial. The user liked the revised
+sparks and requested the air-gathering transition. Further feedback asked for
+clearer inward gathering and a smoother handoff into flight. The latest revision
+uses brighter, varied incoming fragments and a moving, curling release core;
+its 0.18s transition awaits further review.
+
+`--play-launch` shows the isolated effect at 4x beside the existing flight at
+game scale. Space pauses, R replays, 1/2 select quarter/normal speed, and the
+slider scrubs from gathering through clean flight. This does not add a cast
+windup: the game still spawns and sweeps the projectile immediately.
+
+`--export-launch` uses the shared one-shot exporter: sixteen 64 x 56 frames,
+hand pivot (28, 28), one world unit per pixel, facing right. PNG/RGBA/JSON/Rust
+files are `../exports/spells/fireball-launch-v1.*`. Border, hard-alpha, visible
+onset and completely transparent ending checks apply. Captures show onset,
+gathering, release, trailing sparks and the clean end.
+
+The core emits one `FireballLaunch` effect per confirmed cast, carrying cast
+aim, caster slot, respawn generation and remaining time. The shared renderer
+attaches it to the current body plus a 23-unit hand offset along cast aim,
+rotates its pixels with that aim, and samples authoritative age once without
+looping. Defeat/respawn suppress stale overlays. Protocol v4 carries these
+effects in normal snapshots, including shots consumed by immediate impacts;
+late snapshots retain their age and old projectiles cannot invent a release.
+Gust reflection creates no Fireball launch. Damage, cooldowns, collision,
+accepted flight scale and clashes are unchanged.
 
 ## Fireball-on-Fireball clash — accepted normal combat
 
@@ -112,6 +148,6 @@ the wave clip. `--export-clash` bakes 20 transparent 144 x 144 wave frames, pivo
 saves three native GPU phases to the ignored review cache.
 
 The normal game launch is `projects/core-gameplay/run.sh --bevy`. Clashes are
-part of the shared simulation, with protocol v3 sending presentation state to
+part of the shared simulation, with protocol v4 sending presentation state to
 LAN clients. The host alone tracks once-only wave hits. Both peers need the
 same revision. The Godot workshop previews art; actual combat is decided in Bevy.

@@ -3,7 +3,7 @@
 A fixed-step Bevy ECS 0.18.1 simulation with a local player and a training opponent.
 Run, double jump, directional dash, aim, switch between Fireball/Gust, take damage,
 and automatically respawn. Fireball uses the finished Godot-authored pixel
-flight animation, an impact/residue baseline and attached player fire-hit
+flight animation, a hand-local air-gathering/release baseline, impact/residue and attached player fire-hit
 feedback. Characters and arena still use placeholder art.
 
 ![Core lab placeholder preview](preview.png)
@@ -98,7 +98,7 @@ protocol, verification and current latency/device limits. LAN simulation continu
 when unfocused, while local controls clear. R/T/G remain practice-only.
 
 **Build and startup verified:** Bevy 0.18.1 and its dependencies are downloaded
-and locked. The adapter compiles, its thirteen tests pass, and strict Clippy passes.
+and locked. The adapter compiles, its sixteen tests pass, and strict Clippy passes.
 It opened a window on NVIDIA GeForce GTX 1650 through Vulkan (driver 595.71.05).
 Wayland runtime loading avoids a build-time pkg-config requirement; the launcher
 adds installed Vulkan/OpenGL driver paths on NixOS. Human gameplay feel checks
@@ -115,7 +115,7 @@ there is no push or additional self-damage reduction. Mini-Fireballs are visual
 and do not create more clashes. Normal player/terrain impacts retain their art.
 
 Run `./run.sh --bevy`; press T to enable the dummy, aim toward it and hold cast.
-The experiment flag/toggle have been removed. LAN protocol v3 carries clash
+The experiment flag/toggle have been removed. LAN protocol v4 carries clash
 position, remaining time and visual seed, with the host deciding every hit.
 The HUD displays fractional HP for half-damage feedback.
 
@@ -141,7 +141,16 @@ Impacts now play a quick burst and lingering cosmetic residue (1.10s total),
 occluded by terrain. Confirmed Fireball damage starts a 0.65s player overlay
 with warm flash, little flame licks and clothing embers that follow movement.
 The effect refreshes on another hit and clears on defeat/respawn, without
-ongoing damage. LAN protocol v3 carries that authoritative feedback timer.
+ongoing damage. LAN protocol v4 carries that authoritative feedback timer.
+
+Confirmed Fireball casts also emit a 0.18s hand effect: scattered nearby motes
+curl into a growing core, then uneven flame lobes and short sparks peel away.
+It follows the living caster's current position along recorded cast aim and
+clears visually on expiry, defeat or respawn. Projectile spawning remains
+immediate at body center; reflection does not replay the release. LAN snapshots
+preserve effect age, including immediate wall hits where the shot is already
+gone. The latest transition is a baseline awaiting visual feedback; preview it
+with `projects/art-animation/spell-godot.sh --play-launch` from the root.
 
 Simulation uses 120 ticks/second, world Y increases upward, and player collision
 bounds are 32 × 54 world units centered on `Body.position`. Input edges remain
@@ -162,11 +171,11 @@ initialization/presentation failures and early interruption return a nonzero exi
 code. Minimized zero-size surfaces do not count as presented frames. The window
 runner limits redraws to approximately 60 Hz.
 
-All 77 tests pass: 51 gameplay cases, ten clash cases, five
-frame/input cases and eleven desktop
+All 81 tests pass: 51 gameplay cases, ten clash cases, two launch cases, five
+frame/input cases and thirteen desktop
 CLI/render cases, including 12,000 simulation ticks of repeated combat. The
 desktop runner builds and produces a reviewed
-1280 × 720 snapshot. The full Bevy adapter also passes thirteen tests and strict
+1280 × 720 snapshot. The full Bevy adapter also passes sixteen tests and strict
 Clippy and launches successfully through approved desktop access. Ordinary
 sandbox execution still cannot access the display. Human playtesting is still
 required; automated tests and window startup do not establish gameplay feel.

@@ -284,6 +284,51 @@ mod tests {
     }
 
     #[test]
+    fn launch_age_and_pixels_match_received_state_without_replaying_old_shots() {
+        use wild_magic_core::model::EffectKind;
+        let mut simulation = Simulation::duel();
+        simulation.step_players([
+            PlayerCommand {
+                cast: true,
+                aim_world: glam::Vec2::new(500.0, -233.0),
+                ..default()
+            },
+            PlayerCommand::default(),
+        ]);
+        let draw = |view: &wild_magic_core::model::Snapshot| {
+            render::draw_session(view, glam::Vec2::ZERO, true, "BEVY", 0, false, "CONNECTED")
+        };
+        for age_ticks in 0..24 {
+            let snapshot = simulation.snapshot();
+            let received = Frame::from_snapshot(&snapshot, 0).view();
+            assert_eq!(draw(&snapshot), draw(&received));
+            if age_ticks == 7 {
+                let release = received
+                    .effects
+                    .iter()
+                    .find(|effect| matches!(effect.kind, EffectKind::FireballLaunch { .. }))
+                    .unwrap();
+                assert!(release.left < release.duration * 0.7);
+                let mut restarted = received.clone();
+                for effect in &mut restarted.effects {
+                    if matches!(effect.kind, EffectKind::FireballLaunch { .. }) {
+                        effect.left = effect.duration;
+                    }
+                }
+                assert_ne!(draw(&received), draw(&restarted));
+            }
+            if age_ticks == 23 {
+                assert_eq!(received.projectiles.len(), 1);
+                assert!(
+                    received.effects.is_empty(),
+                    "joining with an older projectile must not invent a new launch"
+                );
+            }
+            simulation.step_players([PlayerCommand::default(); 2]);
+        }
+    }
+
+    #[test]
     fn fireball_presentation_matches_the_authoritative_snapshot_after_lan_conversion() {
         let mut simulation = Simulation::duel();
         simulation.step_players([

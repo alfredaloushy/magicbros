@@ -16,5 +16,9 @@ case "${1:---editor}" in
   --play-clash) exec "$spell_godot" --audio-driver Dummy --path "$spell_root/godot-spells" res://clash_workshop.tscn ;;
   --export-clash) exec "$spell_godot" --audio-driver Dummy --path "$spell_root/godot-spells" --script res://export_impact.gd -- --clash ;;
   --capture-clash) exec "$spell_godot" --audio-driver Dummy --path "$spell_root/godot-spells" --script res://capture_clash.gd ;;
-  *) echo 'Usage: spell-godot.sh [--editor|--play|--check|--capture|--export|--impact|--play-impact|--export-impact|--capture-impact|--clash|--play-clash|--export-clash|--capture-clash]' >&2; exit 2 ;;
+  --launch) exec "$spell_godot" --editor --audio-driver Dummy --path "$spell_root/godot-spells" res://fireball_launch.tscn ;;
+  --play-launch) exec "$spell_godot" --audio-driver Dummy --path "$spell_root/godot-spells" res://launch_workshop.tscn ;;
+  --export-launch) exec "$spell_godot" --audio-driver Dummy --path "$spell_root/godot-spells" --script res://export_impact.gd -- --launch ;;
+  --capture-launch) exec "$spell_godot" --audio-driver Dummy --path "$spell_root/godot-spells" --script res://capture_launch.gd ;;
+  *) echo 'Usage: spell-godot.sh [--editor|--play|--check|--capture|--export|--impact|--play-impact|--export-impact|--capture-impact|--clash|--play-clash|--export-clash|--capture-clash|--launch|--play-launch|--export-launch|--capture-launch]' >&2; exit 2 ;;
 esac

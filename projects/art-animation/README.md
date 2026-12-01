@@ -6,6 +6,19 @@ map artwork remain pending.
 
 ## Current work
 
+### Fireball casting and launch — integrated baseline, visual review in progress
+
+`spell-godot.sh --play-launch` shows an isolated 4x study alongside immediate
+game-scale flight, with pause, replay, slow motion and timeline scrubbing.
+Following feedback on the initial wedge shape, the 0.18s hand effect uses
+curled, independently fading flame lobes. Scattered air motes now gather into
+a growing core before the release sheds short backward sparks. It shares the
+accepted Fireball palette and hard-alpha pixel treatment. Sixteen exported frames
+are embedded in both desktop renderers, anchored to the current caster position.
+Solo and LAN use a host-created effect per confirmed cast; reflection does not
+replay it. Body-center projectile spawning and combat timing remain unchanged.
+The latest air-gathering transition awaits user review.
+
 ### Fireball clash — accepted and integrated
 
 The user approved Fireball-on-Fireball clashes as part of normal combat. The
@@ -13,7 +26,7 @@ The user approved Fireball-on-Fireball clashes as part of normal combat. The
 Two Fireballs produce the accepted burst, twelve visual mini-Fireballs and a
 shockwave dealing half-Fireball damage once per reached player, including the
 casters. The mechanic is enabled in solo/LAN play with host-authored damage and
-replicated clash visuals. Casting/launch remains separate future art work.
+replicated clash visuals. The separate casting/launch baseline is described above.
 
 ### Fireball flight — finished and integrated
 
@@ -29,7 +42,7 @@ the clean burst and requested lingering organic residue plus a fire-hit cue
 on the struck player. Both are exported into the game, with 1.10s aftermath and
 0.65s player feedback. At the user's request, glowing clothing embers remain
 attached as the player moves; the workshop demonstrates this on a moving target.
-Casting/launch follows later. The user wants questions
+The casting/launch baseline is now integrated. The user wants questions
 and visible updates during future animation work.
 
 ### Character animation — previous focus

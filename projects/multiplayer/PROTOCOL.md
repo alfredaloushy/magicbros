@@ -1,4 +1,4 @@
-# LAN protocol v3
+# LAN protocol v4
 
 TCP carries UTF-8 JSON packets preceded by a four-byte unsigned big-endian payload
 length. Maximum payload is 64 KiB; receive/send queues are bounded to 256 KiB.
@@ -7,15 +7,15 @@ and coalesced messages are handled. Invalid frames/messages or socket errors end
 
 ## Handshake and direction
 
-1. Client sends `Hello { version: 3 }`.
-2. Host assigns slot 1 and returns `Welcome { version: 3, slot: 1 }`.
+1. Client sends `Hello { version: 4 }`.
+2. Host assigns slot 1 and returns `Welcome { version: 4, slot: 1 }`.
 3. Host sends initial `State`, then one after every four ticks (30Hz).
 4. Client sends `Input` at up to 60Hz.
 
 Host owns slot 0 and waits to simulate until the handshake. Queued host actions
 are cleared at join. The client cannot choose a player ID; extra peers are closed.
 Both sides validate version/message direction. Bump VERSION for incompatible changes.
-Version 3 adds host-created clash presentation to the existing fire-hit timer.
+Version 4 adds the FireballLaunch effect variant to the existing clash and hit state.
 Update both peers together; older clients are rejected during the handshake.
 
 ## Controls
@@ -53,6 +53,14 @@ while damage and knockback still resolve once at contact. Client state accepts
 two players with valid tuning and bounded object counts. Older/equal ticks are
 ignored after the first state. Entity fields in client presentation snapshots are
 placeholders: never feed them back to a simulation or treat them as network IDs.
+
+`FireballLaunch { direction, slot, generation }` effects last 0.18s per confirmed
+Fireball cast. Their remaining time is preserved across snapshots; render at
+that age, attached to the current matching living caster's hand along recorded
+aim. An immediate collision can remove the shot while retaining its release.
+Existing projectiles and Gust reflections never create client-side launches.
+The renderer suppresses effects for defeated or respawned casters. Input and
+projectile spawning retain their existing timing; this is cosmetic only.
 
 Clash records carry position, remaining lifetime and visual seed. The host alone
 tracks which actors a wave has reached and applies half-Fireball damage once;

@@ -731,6 +731,13 @@ fn gust_returns_incoming_projectile_to_original_caster() {
     assert!(shot.velocity.x > 0.0);
     assert_eq!(shot.owner, sim.local_player);
     assert_eq!(shot.original_caster, sim.dummy);
+    assert!(
+        !sim.snapshot()
+            .effects
+            .iter()
+            .any(|effect| matches!(effect.kind, EffectKind::FireballLaunch { .. })),
+        "Gust reflection must not replay a Fireball release"
+    );
     ticks(&mut sim, 90);
     assert_eq!(sim.world.get::<Actor>(sim.dummy).unwrap().health, 75.0);
     assert_eq!(sim.snapshot().diagnostics.returns, 1);

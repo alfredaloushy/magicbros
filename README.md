@@ -11,6 +11,7 @@ are the intended targets; the current prototype runs on desktop.
 - One airborne dash per flight, recharged on landing, with a separate cooldown.
 - Quick-cast Fireball and Gust, damage, protection, defeat and automatic respawn.
 - Godot-authored animated pixel Fireball with a bright core and organic ember trail.
+- Fireball hand release with curling air motes, a growing core and short shed sparks.
 - Fireball impact burst, lingering residue and attached player fire-hit embers.
 - Fireball-on-Fireball clashes with a half-damage shockwave and visual mini-Fireballs.
 - Gust projectile returns, strong airborne launch and a temporary movement slow.

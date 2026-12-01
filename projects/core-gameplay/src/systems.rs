@@ -202,6 +202,17 @@ pub fn cast(
             Spell::Fireball => {
                 actor.cooldown = tuning.fire_cooldown;
                 ids.0 += 1;
+                effects.0.push(Effect {
+                    position: body.position,
+                    radius: 0.0,
+                    left: FIREBALL_LAUNCH_VISUAL_TIME,
+                    duration: FIREBALL_LAUNCH_VISUAL_TIME,
+                    kind: EffectKind::FireballLaunch {
+                        direction: actor.aim,
+                        slot: actor.slot,
+                        generation: actor.generation,
+                    },
+                });
                 commands.spawn(Projectile {
                     id: ids.0,
                     // Begin at the body center and sweep the whole path. A muzzle
