@@ -3,7 +3,10 @@ extends Node2D
 ## One native pixel per drawn cell. Preview-only motion; no combat behavior.
 
 @export_range(4.0, 16.0, 0.5) var radius: float = 7.0
-@export_range(12.0, 64.0, 1.0) var tail_length: float = 30.0
+@export_range(12.0, 64.0, 1.0) var tail_length: float = 24.0
+@export_range(0, 64, 1) var ember_count: int = 14
+@export_range(4.0, 64.0, 1.0) var ember_trail_length: float = 24.0
+@export_range(0.1, 2.0, 0.05) var ember_lifetime: float = 0.65
 @export_range(1.0, 24.0, 1.0) var frames_per_second: float = 12.0
 @export var animate: bool = true
 @export var outer_color := Color("9e2928")
@@ -55,10 +58,10 @@ func _draw() -> void:
 			if depth > 0.85: color = hot_color
 			draw_rect(Rect2(Vector2(x, y), Vector2.ONE), color)
 	# Detached embers drift backwards and fade to the outer flame palette.
-	for i in 9:
-		var age := fposmod(elapsed * 0.85 + float(i) / 9.0, 1.0)
+	for i in ember_count:
+		var age := fposmod(elapsed / ember_lifetime + float(i) / float(ember_count), 1.0)
 		var side := -1.0 if i % 2 == 0 else 1.0
-		var x := -radius - age * (tail_length + 14.0)
+		var x := -radius - age * ember_trail_length
 		var y := side * (2.0 + age * (4.0 + float(i % 3)))
 		y += sin(float(i) * 2.1 + age * 5.0) * 1.5
 		var size := 2.0 if age < 0.3 and i % 3 == 0 else 1.0

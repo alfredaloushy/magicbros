@@ -17,6 +17,11 @@ and tail are provisional; silhouette/palette choices and user motion approval
 remain pending. Casting, impact, sprite export and Bevy integration follow
 later. See the [spell lab guide](projects/art-animation/godot-spells/README.md).
 
+Latest Fireball feedback: shorten the flame tail slightly and add more ember
+particles with a shorter trail. The draft now uses a 24px flame tail (was 30),
+14 embers (was 9), and independent 24px ember travel with a 0.65s lifetime.
+Visual acceptance of this revision remains pending.
+
 ### Previous milestone: original reference mage separated and animated in Godot
 
 The original 1293 × 1217 reference now has a structured 19-part native 2D rig,

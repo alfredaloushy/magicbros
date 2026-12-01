@@ -20,12 +20,16 @@ window. Each flame cell is one native pixel; the flame updates at 12 frames
 per second. The `@tool` script also animates inside the 2D editor.
 
 `fireball.tscn` is the independent effect. Select its root to edit radius,
-tail length, animation rate and six palette colors. `fireball.gd` draws the
+tail length, ember count/trail length/lifetime, animation rate and six palette
+colors. `fireball.gd` draws the
 animated silhouette and detached embers; `workshop.gd` owns preview travel
 and controls. Preview travel speed is an authoring aid, not gameplay tuning.
 
-The first draft uses a seven-pixel radius, a warm white/yellow/orange/red palette
-and a short flame tail. These are provisional: the user has selected pixel
+The current draft uses a seven-pixel radius, a warm white/yellow/orange/red
+palette and a 24-pixel flame tail (shortened from 30 after user feedback).
+Embers increased from nine to fourteen, with a separate 24-pixel travel distance
+and 0.65-second lifetime, keeping a denser particle trail closer to the flame.
+These are provisional: the user has selected pixel
 fire, bright core, embers and flight-first work; specific silhouette/palette
 choices and visual motion acceptance remain pending. Continue asking for art
 direction at each visible iteration. Casting and impact are future steps.
