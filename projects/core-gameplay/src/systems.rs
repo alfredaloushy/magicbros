@@ -231,8 +231,8 @@ pub fn cast(
                 effects.0.push(Effect {
                     position: body.position,
                     radius: tuning.gust_radius,
-                    left: 0.22,
-                    duration: 0.22,
+                    left: GUST_VISUAL_TIME,
+                    duration: GUST_VISUAL_TIME,
                     kind: EffectKind::Gust {
                         direction: actor.aim,
                     },

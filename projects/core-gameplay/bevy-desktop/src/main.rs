@@ -359,6 +359,72 @@ mod tests {
     }
 
     #[test]
+    fn gust_wave_and_attached_wind_match_lan_state_without_changing_combat() {
+        use wild_magic_core::model::{Actor, Body, EffectKind};
+        for protected in [false, true] {
+            let mut simulation = Simulation::duel();
+            simulation
+                .world
+                .get_mut::<Body>(simulation.dummy)
+                .unwrap()
+                .position = glam::Vec2::new(-90.0, -233.0);
+            simulation
+                .world
+                .get_mut::<Actor>(simulation.dummy)
+                .unwrap()
+                .protection = if protected { 1.0 } else { 0.0 };
+            simulation.step_players([
+                PlayerCommand {
+                    cast: true,
+                    select: Some(wild_magic_core::model::Spell::Gust),
+                    aim_world: glam::Vec2::new(500.0, -233.0),
+                    ..default()
+                },
+                PlayerCommand::default(),
+            ]);
+            let onset = simulation.snapshot();
+            assert!(
+                onset
+                    .effects
+                    .iter()
+                    .any(|effect| matches!(effect.kind, EffectKind::Gust { .. }))
+            );
+            assert_eq!(onset.actors[1].actor.gust_launch_left > 0.0, !protected);
+            assert_eq!(onset.actors[1].actor.health, 100.0);
+            assert_eq!(onset.actors[1].actor.fire_hit_left, 0.0);
+            for tick in 0..85 {
+                let snapshot = simulation.snapshot();
+                let received = Frame::from_snapshot(&snapshot, 0).view();
+                let draw = |view: &wild_magic_core::model::Snapshot| {
+                    render::draw_session(
+                        view,
+                        glam::Vec2::ZERO,
+                        true,
+                        "BEVY",
+                        0,
+                        false,
+                        "CONNECTED",
+                    )
+                };
+                assert_eq!(draw(&snapshot), draw(&received));
+                if tick == 32 {
+                    assert!(
+                        !received.effects.is_empty(),
+                        "visual wind should coast after forced motion ends"
+                    );
+                    assert_eq!(received.actors[1].actor.gust_launch_left, 0.0);
+                }
+                if tick == 84 {
+                    assert!(received.effects.is_empty());
+                    assert_eq!(received.actors[1].actor.health, 100.0);
+                    assert_eq!(received.diagnostics.casts, 1);
+                }
+                simulation.step_players([PlayerCommand::default(); 2]);
+            }
+        }
+    }
+
+    #[test]
     fn impact_residue_and_fire_hit_feedback_match_after_lan_conversion() {
         let mut simulation = Simulation::duel();
         for entity in [simulation.local_player, simulation.dummy] {

@@ -15,6 +15,7 @@ are the intended targets; the current prototype runs on desktop.
 - Fireball impact burst, lingering residue and attached player fire-hit embers.
 - Fireball-on-Fireball clashes with a half-damage shockwave and visual mini-Fireballs.
 - Gust projectile returns, strong airborne launch and a temporary movement slow.
+- Gust wind-wave baseline with mint-white crests, teal swirls and player-attached wind.
 - A practice dummy with switchable Fireball/Gust for local playtesting.
 - Two-player desktop LAN hosting/joining with authoritative shared combat state.
 

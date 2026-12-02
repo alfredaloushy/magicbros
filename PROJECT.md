@@ -2,7 +2,37 @@
 
 This file is updated as work progresses. Open it alongside the conversation to follow the build.
 
-## Current milestone: Fireball casting/launch baseline accepted and integrated
+## Current milestone: Gust mystical-wind baseline accepted and integrated
+
+The user requested the Gust baseline after accepting Fireball. The chosen
+palette combines pale mint-white highlights with stronger teal. Feedback moved
+the art from thin strips and tight curls toward shockwave-like waves of wind;
+the single circular front was too robotic. Further feedback requested fewer
+waves and a more mystical wind. The accepted baseline has one restrained,
+broken pressure front, five loose open swirls and
+144 independently timed motes with mint-white glints. At the user's request,
+the wind now coasts and dissipates over 0.60s with strong deceleration. The user
+accepted this density, movement and lingering finish as the baseline in Godot.
+In-game follow-up remains separate from authoring review and automated checks.
+
+`spell-godot.sh --play-gust` opens the isolated burst and a game-scale player
+launch study. Space pauses, R replays, 1/2 select quarter/normal speed, and the
+slider scrubs the aftermath. T switches to incoming/returned Fireball study,
+retaining the existing teal return marker. Both clips export through the
+shared pipeline: a 48-frame 128 x 208 cast over 0.60s, source radius 96,
+body pivot (12, 104); and a 16-frame 72 x 80 player-wind clip over 0.20s,
+body pivot (36, 40). Hard alpha, borders and transparent-ending checks pass.
+
+The shared solo/LAN renderer replaces the placeholder Gust arcs with the
+exported wave, rotated by recorded cast aim and scaled to the actual Gust
+radius. The player overlay and brief mint tint follow the existing authoritative
+forced-launch timer. Only the cosmetic cast lifetime changes; no new hit event,
+protocol field or gameplay timing is introduced. Casts remain instant, with the
+existing 190-unit cone, push/lift, one-second slow, cooldown, protection and
+Fireball returns preserved. Character
+recoil/tumble, sound and mobile readability remain separate work.
+
+### Previous milestone: Fireball casting/launch baseline accepted and integrated
 
 The user chose to preserve instant casting and gather sparks while aiming.
 `fireball_ready.tscn` now brings irregular motes from nearby air into a tiny
@@ -180,11 +210,12 @@ been removed. Art exploration proceeds alongside the pending network gate.
 | Fireball casting/launch | Aiming-time air gathering + 0.18s instant-release baseline accepted after user review |
 | Fireball impact and hit feedback | Integrated baseline: fast burst, 1.10s residue and 0.65s player-attached flame/ember feedback; no burn damage |
 | Gust push and projectile return | Implemented; regression tests pass |
+| Gust artwork | Accepted mystical-wind and player-wind baseline; dense motes and 0.60s decelerating cast tail |
 | Gust knockback tuning | Fixed 850 launch, minimum 500 upward lift, 0.2s forced motion; 190-unit range |
 | Gust movement slow | In-range hits reduce run/dash speed and dash reach by 30% for 1 second; timer shown |
 | Defeat, protection and automatic respawn | Implemented; regression tests pass |
 | Offline desktop test window and basic HUD | Builds; CLI/render/input regressions pass; snapshot reviewed |
-| Full Bevy renderer adapter | Bevy 0.18.1 downloaded; build, seventeen adapter tests and strict Clippy pass |
+| Full Bevy renderer adapter | Bevy 0.18.1 downloaded; build, twenty adapter tests and strict Clippy pass |
 | Bevy window startup | Running on NVIDIA GTX 1650 / Vulkan after graphics library fix |
 | Core baseline | Accepted by user after local playtesting; tuning retained |
 | Formatting and static checks | Pass: rustfmt, Clippy with warnings denied, shell syntax |
@@ -204,7 +235,7 @@ been removed. Art exploration proceeds alongside the pending network gate.
 ## Development projects
 
 - `projects/core-gameplay/` — active: movement, combat, collision and respawn.
-- `projects/art-animation/` — Fireball flight, casting/launch and impact/hit baselines integrated; character and map work remain.
+- `projects/art-animation/` — Fireball and Gust baselines integrated; character and map work remain.
 - `projects/multiplayer/` — implemented authoritative host, input transport and synchronization.
 - `projects/ui-audio/` — HUD, menus, feedback, audio and eventual touch controls.
 - `projects/mobile-builds/` — Android/iOS packaging, device testing and performance.
@@ -224,11 +255,14 @@ The existing Godot project remains available as a reference.
 
 ## Latest verification
 
-- 82 tests pass: 51 baseline gameplay, ten clash, two launch, five shared
-  input/clock and fourteen desktop CLI/render.
-- Seventeen additional full-Bevy adapter tests pass; its strict Clippy check and build pass.
+- 84 tests pass: 51 baseline gameplay, ten clash, two launch, five shared
+  input/clock and sixteen desktop CLI/render.
+- Twenty additional full-Bevy adapter tests pass; its strict Clippy check and build pass.
+- Gust regressions cover aimed cone/range, blank endings, body attachment,
+  protected targets and matching LAN pixels; the cosmetic tail outlives forced
+  movement without adding damage, another cast or another hit.
 - Seventeen LAN tests pass, including eight real TCP loopback cases and stalled-input
-  handling. Total: 116 tests across core/harness, Bevy adapter and LAN package.
+  handling. Total: 121 tests across core/harness, Bevy adapter and LAN package.
 - Launch checks cover immediate spawn/nearby walls, cooldown/expiry, reflection,
   direction/pivot, moving caster attachment, defeat/respawn and host/client age
   and pixel agreement. Export checks cover hard alpha, borders and a blank ending.
@@ -261,9 +295,11 @@ mobile controls, a polished combat slice, complete matches, expanded combat and
 release hardening. Each milestone has an explicit pass condition.
 
 The user accepted the Fireball aiming-gather and instant-release baseline.
-Retain it for further tuning; Gust artwork is the next available spell-art piece.
+Retain it for further tuning. The user accepted the mystical Gust baseline in Godot.
+Continue in-game follow-up for scale, player-attached wind and returns.
 Playtest clashes as part of normal solo/LAN combat and record tuning feedback.
-Gust artwork can follow. Flight and the impact/hit baseline remain available.
+Character recoil/tumble, sound and mobile readability remain pending.
+Flight and the Fireball impact/hit baseline remain available.
 
 Character work is set aside for now. Its next steps remain: review the
 original-reference mage in the Godot workshop. Compare the

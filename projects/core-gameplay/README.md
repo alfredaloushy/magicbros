@@ -6,6 +6,21 @@ and automatically respawn. Fireball uses the finished Godot-authored pixel
 flight animation, a hand-local air-gathering/release baseline, impact/residue and attached player fire-hit
 feedback. Characters and arena still use placeholder art.
 
+Gust now has a Godot-authored mystical-wind baseline: a broken pressure front,
+loose swirls and dense mint-white/teal motes replace the placeholder arcs. Cast
+art uses a 0.60s cosmetic effect age and tuned range; body-attached wind and
+a brief mint tint use the existing 0.20s forced-launch timer. This adds no
+damage, charge, windup, new network state or gameplay changes. Protected
+targets do not acquire the wind overlay. The user accepted the density and
+slowing finish in Godot; follow-up in-game review remains separate.
+Only the cosmetic effect lasts longer: the motes and swirls strongly decelerate
+and dissipate after their initial rush.
+
+Preview it with `projects/art-animation/spell-godot.sh --play-gust` from the
+repository root. In-game, press 2 then F/left click; approach within 190 units
+to launch the dummy. T enables incoming Fireballs for Gust return practice;
+G switches the dummy's spell for receiving a Gust hit yourself.
+
 ![Core lab placeholder preview](preview.png)
 
 ## Run the verified offline build
@@ -98,7 +113,7 @@ protocol, verification and current latency/device limits. LAN simulation continu
 when unfocused, while local controls clear. R/T/G remain practice-only.
 
 **Build and startup verified:** Bevy 0.18.1 and its dependencies are downloaded
-and locked. The adapter compiles, its seventeen tests pass, and strict Clippy passes.
+and locked. The adapter compiles, its twenty tests pass, and strict Clippy passes.
 It opened a window on NVIDIA GeForce GTX 1650 through Vulkan (driver 595.71.05).
 Wayland runtime loading avoids a build-time pkg-config requirement; the launcher
 adds installed Vulkan/OpenGL driver paths on NixOS. Human gameplay feel checks
@@ -172,11 +187,11 @@ initialization/presentation failures and early interruption return a nonzero exi
 code. Minimized zero-size surfaces do not count as presented frames. The window
 runner limits redraws to approximately 60 Hz.
 
-All 82 tests pass: 51 gameplay cases, ten clash cases, two launch cases, five
-frame/input cases and fourteen desktop
+All 84 tests pass: 51 gameplay cases, ten clash cases, two launch cases, five
+frame/input cases and sixteen desktop
 CLI/render cases, including 12,000 simulation ticks of repeated combat. The
 desktop runner builds and produces a reviewed
-1280 × 720 snapshot. The full Bevy adapter also passes seventeen tests and strict
+1280 × 720 snapshot. The full Bevy adapter also passes twenty tests and strict
 Clippy and launches successfully through approved desktop access. Ordinary
 sandbox execution still cannot access the display. Human playtesting is still
 required; automated tests and window startup do not establish gameplay feel.

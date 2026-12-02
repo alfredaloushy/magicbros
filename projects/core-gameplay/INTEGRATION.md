@@ -98,6 +98,19 @@ prediction or lockstep claim. Bevy Entity values remain process-local.
   remains active. Both launch/slow timers clear on defeat/respawn; protection
   blocks application. Other hits retain additive impulse behavior. Replicate this
   timer alongside velocity to avoid clients steering out of the authoritative hit.
+- `EffectKind::Gust { direction }` now draws `gust-burst-v1`: 48 frames,
+  128 x 208, body pivot (12, 104), 0.60s, source radius 96. Scale by actual
+  effect radius / 96, rotate along recorded aim, and sample authoritative age
+  once. The broken pressure front, loose swirls and dense mystical motes replace
+  placeholder arcs. `GUST_VISUAL_TIME` is cosmetic: motion decelerates and
+  dissipates over 0.60s after the instant cast, without repeating any hit.
+  The core's cone/range and immediate cast behavior remain unchanged.
+- During positive `gust_launch_left`, draw `gust-hit-v1` on the current living
+  actor at scale 1: sixteen 72 x 80 frames, body pivot (36, 40). Normalize
+  elapsed progress by tuned `gust_launch_time`; a zero duration disables it.
+  The first 45% of that timer adds a mint tint unless an actual damage flash
+  takes priority. Protection, expiry, defeat and respawn use the existing
+  authoritative timer; no new presentation inference or protocol field is needed.
 - `EffectKind` describes Fireball launches, explosions and Gust direction/range. Replace
   the placeholder renderer, preserving those gameplay dimensions.
 - Establish an in-motion pixel density test before producing full sprite sets.

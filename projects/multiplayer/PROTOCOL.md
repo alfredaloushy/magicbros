@@ -62,6 +62,11 @@ Existing projectiles and Gust reflections never create client-side launches.
 The renderer suppresses effects for defeated or respawned casters. Input and
 projectile spawning retain their existing timing; this is cosmetic only.
 
+Gust's cast effect now remains for 0.60s so its wind can decelerate and fade.
+Its `left`/`duration` already travel in transient effects. Body-attached wind
+uses existing `gust_launch_left` (0.20s by default), preserving instant combat,
+protection, slow and reflection. No new field or protocol version is needed.
+
 Clash records carry position, remaining lifetime and visual seed. The host alone
 tracks which actors a wave has reached and applies half-Fireball damage once;
 that private hit history and ECS Entity values are never sent. Clients rebuild

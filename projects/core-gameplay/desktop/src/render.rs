@@ -14,6 +14,10 @@ use wild_magic_core::{
 
 #[path = "../../../art-animation/exports/spells/fireball-flight-v1.rs"]
 mod fireball_asset;
+#[path = "../../../art-animation/exports/spells/gust-burst-v1.rs"]
+mod gust_asset;
+#[path = "../../../art-animation/exports/spells/gust-hit-v1.rs"]
+mod gust_hit_asset;
 #[path = "../../../art-animation/exports/spells/fireball-hit-v1.rs"]
 mod hit_asset;
 #[path = "../../../art-animation/exports/spells/fireball-impact-v1.rs"]
@@ -75,6 +79,20 @@ const READY_CLIP: EffectClip = EffectClip {
     columns: ready_asset::COLUMNS,
     frames: ready_asset::FRAMES,
     pixels: ready_asset::PIXELS,
+};
+const GUST_CLIP: EffectClip = EffectClip {
+    size: [gust_asset::WIDTH, gust_asset::HEIGHT],
+    pivot: [gust_asset::PIVOT_X, gust_asset::PIVOT_Y],
+    columns: gust_asset::COLUMNS,
+    frames: gust_asset::FRAMES,
+    pixels: gust_asset::PIXELS,
+};
+const GUST_HIT_CLIP: EffectClip = EffectClip {
+    size: [gust_hit_asset::WIDTH, gust_hit_asset::HEIGHT],
+    pivot: [gust_hit_asset::PIVOT_X, gust_hit_asset::PIVOT_Y],
+    columns: gust_hit_asset::COLUMNS,
+    frames: gust_hit_asset::FRAMES,
+    pixels: gust_hit_asset::PIXELS,
 };
 
 pub fn screen_to_world(p: Vec2) -> Vec2 {
@@ -446,20 +464,13 @@ pub fn draw_session(
         match effect.kind {
             EffectKind::Explosion | EffectKind::FireballLaunch { .. } => {}
             EffectKind::Gust { direction } => {
-                let facing = -direction.y.atan2(direction.x);
-                for radius in [0.35, 0.65, 1.0] {
-                    let r = effect.radius * radius * (0.5 + progress * 0.5);
-                    for i in 0..32 {
-                        let a = facing - 1.2 + i as f32 / 32.0 * 2.4;
-                        let b = facing - 1.2 + (i + 1) as f32 / 32.0 * 2.4;
-                        c.line(
-                            p + Vec2::new(a.cos(), a.sin()) * r,
-                            p + Vec2::new(b.cos(), b.sin()) * r,
-                            2.0,
-                            GUST,
-                        );
-                    }
-                }
+                c.directed_clip(
+                    p,
+                    effect.radius / gust_asset::REFERENCE_RADIUS,
+                    progress,
+                    &GUST_CLIP,
+                    direction,
+                );
             }
         }
     }
@@ -500,6 +511,17 @@ pub fn draw_session(
         } else {
             color
         };
+        let gust_progress = if state.tuning.gust_launch_time > 0.0 {
+            1.0 - actor.gust_launch_left / state.tuning.gust_launch_time
+        } else {
+            1.0
+        };
+        let color =
+            if actor.gust_launch_left > 0.0 && gust_progress < 0.45 && actor.hit_flash <= 0.0 {
+                0xb2f4dd
+            } else {
+                color
+            };
         if actor.protection > 0.0 {
             c.ring(p, 39.0, 1.0, 0x727d9c);
         }
@@ -565,6 +587,9 @@ pub fn draw_session(
                 1.0 - actor.fire_hit_left / wild_magic_core::model::FIREBALL_HIT_VISUAL_TIME,
                 &HIT_CLIP,
             );
+        }
+        if actor.gust_launch_left > 0.0 {
+            c.effect_clip(p, 1.0, gust_progress, &GUST_HIT_CLIP);
         }
         let label = if actor.slot == local_slot {
             "YOU"
@@ -854,6 +879,85 @@ mod tests {
         snapshot.clashes[0].left = 0.0;
         assert_eq!(baseline, draw(&snapshot, Vec2::ZERO, true));
         assert!(snapshot.actors.iter().all(|a| a.actor.fire_hit_left == 0.0));
+    }
+
+    #[test]
+    fn gust_pressure_wave_tracks_aim_range_and_finishes_without_looping() {
+        let center = Vec2::new(640.0, 360.0);
+        for direction in [Vec2::X, -Vec2::X, Vec2::Y, -Vec2::Y, Vec2::ONE.normalize()] {
+            let mut canvas = Canvas::new();
+            canvas.directed_clip(
+                center,
+                190.0 / gust_asset::REFERENCE_RADIUS,
+                0.35,
+                &GUST_CLIP,
+                direction,
+            );
+            let forward = Vec2::new(direction.x, -direction.y);
+            let across = Vec2::new(-forward.y, forward.x);
+            let points: Vec<_> = canvas
+                .pixels
+                .iter()
+                .enumerate()
+                .filter(|(_, pixel)| **pixel != 0x161523)
+                .map(|(i, _)| {
+                    Vec2::new((i % WIDTH) as f32 + 0.5, (i / WIDTH) as f32 + 0.5) - center
+                })
+                .collect();
+            assert!(points.len() > 250);
+            assert!(
+                points.iter().all(|point| point.length() < 194.0
+                    && point.dot(forward) >= point.length() * 0.35 - 4.0)
+            );
+            assert!(points.iter().any(|point| point.dot(across) > 65.0));
+            assert!(points.iter().any(|point| point.dot(across) < -65.0));
+            for progress in [1.0, 1.5] {
+                canvas.pixels.fill(0x161523);
+                canvas.directed_clip(
+                    center,
+                    190.0 / gust_asset::REFERENCE_RADIUS,
+                    progress,
+                    &GUST_CLIP,
+                    direction,
+                );
+                assert!(canvas.pixels.iter().all(|&pixel| pixel == 0x161523));
+            }
+        }
+    }
+
+    #[test]
+    fn gust_hit_wind_follows_the_launched_body_and_clears_with_its_timer() {
+        let mut snapshot = Simulation::default().snapshot();
+        snapshot.actors[0].actor.hit_flash = 0.0;
+        for position in [Vec2::new(-220.0, -233.0), Vec2::new(90.0, -100.0)] {
+            snapshot.actors[0].body.position = position;
+            // Past the tint: only the body-local wind artwork should differ.
+            snapshot.actors[0].actor.gust_launch_left = 0.08;
+            let wind = draw(&snapshot, Vec2::ZERO, true);
+            snapshot.actors[0].actor.gust_launch_left = 0.0;
+            let plain = draw(&snapshot, Vec2::ZERO, true);
+            let center = screen(position);
+            let changed: Vec<_> = wind
+                .iter()
+                .zip(&plain)
+                .enumerate()
+                .filter(|(_, (a, b))| a != b)
+                .map(|(i, _)| Vec2::new((i % WIDTH) as f32, (i / WIDTH) as f32) - center)
+                // The existing LAUNCHED status label is separate from the clip.
+                .filter(|point| point.y > -40.0)
+                .collect();
+            assert!(!changed.is_empty());
+            assert!(
+                changed
+                    .iter()
+                    .all(|point| point.x.abs() < 36.0 && point.y < 40.0)
+            );
+        }
+        let mut canvas = Canvas::new();
+        canvas.effect_clip(Vec2::new(640.0, 360.0), 1.0, 1.0, &GUST_HIT_CLIP);
+        assert!(canvas.pixels.iter().all(|&pixel| pixel == 0x161523));
+        snapshot.tuning.gust_launch_time = 0.0;
+        assert_eq!(draw(&snapshot, Vec2::ZERO, true).len(), WIDTH * HEIGHT);
     }
 
     #[test]

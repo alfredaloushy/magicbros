@@ -171,6 +171,7 @@ pub enum EffectKind {
 }
 
 pub const FIREBALL_LAUNCH_VISUAL_TIME: f32 = 0.18;
+pub const GUST_VISUAL_TIME: f32 = 0.60;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Effect {

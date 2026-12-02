@@ -1,0 +1,21 @@
+{
+	"columns": 4,
+	"duration_seconds": 0.6,
+	"format": "RGBA8",
+	"frame_height": 208,
+	"frame_width": 128,
+	"frames": 48,
+	"height": 2496,
+	"image": "gust-burst-v1.png",
+	"loop": false,
+	"pivot": {
+		"x": 12,
+		"y": 104
+	},
+	"pixels": "gust-burst-v1.rgba",
+	"reference_radius": 96.0,
+	"scale": "Gust radius / reference_radius; caster-body pivot; rotate along cast aim.",
+	"source": "../../godot-spells/gust_burst.tscn",
+	"timing": "Normalize authoritative effect elapsed time to the clip; never wrap.",
+	"width": 512
+}

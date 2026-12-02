@@ -24,6 +24,10 @@ From the repository root:
 ./projects/art-animation/spell-godot.sh --export-launch # bake the hand clip
 ./projects/art-animation/spell-godot.sh --export-ready # bake the aiming loop
 ./projects/art-animation/spell-godot.sh --capture-launch # GPU transition phases
+./projects/art-animation/spell-godot.sh --gust # edit the Gust burst
+./projects/art-animation/spell-godot.sh --play-gust # wind / launch / return workshop
+./projects/art-animation/spell-godot.sh --export-gust # bake wave + player wind
+./projects/art-animation/spell-godot.sh --capture-gust # target and return GPU captures
 ```
 
 The workshop shows a 5x native study and a moving preview at the 1.25x game scale.
@@ -157,3 +161,42 @@ The normal game launch is `projects/core-gameplay/run.sh --bevy`. Clashes are
 part of the shared simulation, with protocol v4 sending presentation state to
 LAN clients. The host alone tracks once-only wave hits. Both peers need the
 same revision. The Godot workshop previews art; actual combat is decided in Bevy.
+
+## Gust — accepted mystical-wind baseline
+
+The user chose pale mint-white highlights plus stronger teal. The current
+`gust_burst.tscn` has one restrained broken pressure front, five loose open
+swirls and 144 independently timed motes with mint-white glints. The requested
+direction is mystical wind with fewer waves and denser particles, retaining
+the original loose swirls. The tight curls and single uniform shockwave were
+rejected as robotic. The user accepted the denser particles and longer slowing
+finish as the baseline in Godot. Particle and swirl counts are editable exports
+alongside radius and palette colors.
+
+Wave travel, swirl motion and particle drift strongly decelerate toward rest
+over 0.60s, allowing the wind to linger and dissipate after the initial rush.
+Only the cosmetic `GUST_VISUAL_TIME` is extended; push/lift, cooldown and the
+0.20s forced motion retain their timing. Authoring acceptance does not replace
+follow-up game/device playtesting.
+
+`gust_hit.tscn` adds a brief wind wrap and scattered flecks at the launched
+player's current body position. The renderer gives a short mint tint during
+the opening portion of the existing forced-launch timer, preserving Fireball
+hit-flash priority. The wind overlay ends with that timer and is suppressed for
+defeated actors. Protection still blocks the underlying Gust launch. This adds
+no damage, windup, extra slow, new timer or network state.
+
+The burst exports 48 frames at 128 x 208 over 0.60s, body pivot (12, 104),
+source radius 96. Scale to actual Gust radius / 96 and rotate along recorded
+cast aim. Player wind exports sixteen 72 x 80 frames over 0.20s, body pivot
+(36, 40), scale 1. Sample its progress from the authoritative remaining launch
+time divided by tuned launch duration; it follows the body rather than the
+world impact site. Both clips have hard alpha, clear borders and blank endings.
+PNG/RGBA/JSON/Rust files are `../exports/spells/gust-{burst,hit}-v1.*`.
+
+`--play-gust` shows isolated wind and a 0.55x game-scale launch study. Space
+pauses, R replays, 1/2 select quarter/normal speed, and the slider scrubs.
+T switches to an incoming Fireball return study; the flame's phase continues
+through reversal and the existing teal return marker appears. The workshop is
+an art study; the core still decides casts, protection, launch and reflection
+instantly. Character recoil/tumble remains separate work.

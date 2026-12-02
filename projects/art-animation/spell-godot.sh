@@ -21,5 +21,9 @@ case "${1:---editor}" in
   --export-launch) exec "$spell_godot" --audio-driver Dummy --path "$spell_root/godot-spells" --script res://export_impact.gd -- --launch ;;
   --export-ready) exec "$spell_godot" --audio-driver Dummy --path "$spell_root/godot-spells" --script res://export_impact.gd -- --ready ;;
   --capture-launch) exec "$spell_godot" --audio-driver Dummy --path "$spell_root/godot-spells" --script res://capture_launch.gd ;;
-  *) echo 'Usage: spell-godot.sh [--editor|--play|--check|--capture|--export|--impact|--play-impact|--export-impact|--capture-impact|--clash|--play-clash|--export-clash|--capture-clash|--launch|--play-launch|--export-launch|--export-ready|--capture-launch]' >&2; exit 2 ;;
+  --gust) exec "$spell_godot" --editor --audio-driver Dummy --path "$spell_root/godot-spells" res://gust_burst.tscn ;;
+  --play-gust) exec "$spell_godot" --audio-driver Dummy --path "$spell_root/godot-spells" res://gust_workshop.tscn ;;
+  --export-gust) exec "$spell_godot" --audio-driver Dummy --path "$spell_root/godot-spells" --script res://export_impact.gd -- --gust ;;
+  --capture-gust) exec "$spell_godot" --audio-driver Dummy --path "$spell_root/godot-spells" --script res://capture_gust.gd ;;
+  *) echo 'Usage: spell-godot.sh [--editor|--play|--check|--capture|--export|--impact|--play-impact|--export-impact|--capture-impact|--clash|--play-clash|--export-clash|--capture-clash|--launch|--play-launch|--export-launch|--export-ready|--capture-launch|--gust|--play-gust|--export-gust|--capture-gust]' >&2; exit 2 ;;
 esac

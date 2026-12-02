@@ -1,10 +1,25 @@
 # Wild Magic Academy — art and animation project
 
-Status: Fireball flight is finished; impact, lingering residue and player-hit
+Status: Fireball flight is finished; Gust, impact, lingering residue and player-hit
 feedback now have integrated Godot baselines. Character motion approval and
 map artwork remain pending.
 
 ## Current work
+
+### Gust — accepted mystical-wind baseline
+
+The user selected pale mint-white highlights and stronger teal. The current
+cast uses one subtle broken wave, five loose swirls and 144 drifting motes.
+This follows requests for fewer waves, denser particles and more mystical wind. The 0.60s cast artwork and 0.20s body-attached wind feedback are exported
+and embedded in solo/LAN presentation, using existing effect and forced-launch
+timers. Combat and instant casting are unchanged. Character recoil/tumble is
+still separate. The user accepted the denser motes and stronger 0.60s decelerating finish
+as the baseline in Godot; in-game follow-up remains available.
+
+`spell-godot.sh --play-gust` opens the isolated and game-scale workshop; T
+switches between player launch and Fireball return, with pause/replay/slow/scrub.
+`--gust` opens source, `--export-gust` bakes both clips and `--capture-gust`
+captures target/return phases for inspection.
 
 ### Fireball casting and launch — accepted and integrated baseline
 

@@ -1,0 +1,20 @@
+{
+	"columns": 4,
+	"duration_seconds": 0.2,
+	"format": "RGBA8",
+	"frame_height": 80,
+	"frame_width": 72,
+	"frames": 16,
+	"height": 320,
+	"image": "gust-hit-v1.png",
+	"loop": false,
+	"pivot": {
+		"x": 36,
+		"y": 40
+	},
+	"pixels": "gust-hit-v1.rgba",
+	"scale": "One world unit per pixel; current player-body pivot; existing forced-launch timer.",
+	"source": "../../godot-spells/gust_hit.tscn",
+	"timing": "Normalize authoritative effect elapsed time to the clip; never wrap.",
+	"width": 288
+}
