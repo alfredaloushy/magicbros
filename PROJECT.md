@@ -6,12 +6,16 @@ This file is updated as work progresses. Open it alongside the conversation to f
 
 On 2026-12-11, after reopening the game for Gust review, the user requested a
 visual rework that imitates a gust of wind with pixel-art streams of clouds.
-The Godot source now previews six pale, shaded cloud streams with staggered
-release, winding paths, scalloped heads and trailing wisps. They rush outward,
-thin and break apart within the existing 0.60s clip. `spell-godot.sh --play-gust`
+The user rejected the first pale six-stream draft as unnatural, confirmed the
+earlier Gust artwork as the reference, and requested the same palette with new
+artwork, faster beginning-to-end stream fading and an eased finish. The source
+now draws five independent curved cloud ribbons in the original mint-white,
+mint, teal and shade colors. Their rears dissolve early; short surviving wisps
+decelerate smoothly to rest within the existing 0.60s clip. No reference image
+pixels are reused. `spell-godot.sh --play-gust`
 opens the draft with pause, slow motion and scrubbing. Godot import passes;
 native GPU captures of onset, travel, dissipation and Fireball return were
-generated, and onset/travel frames were visually inspected.
+generated, and early, middle and ending frames were visually inspected.
 
 This is an authoring draft awaiting user motion review. The checked-in Gust
 atlases, player-wind clip and solo/LAN game presentation still use the previous

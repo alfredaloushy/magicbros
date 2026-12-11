@@ -8,11 +8,12 @@ Character motion approval and map artwork remain pending.
 
 ### Gust — pixel-cloud visual rework in review
 
-The user requested wind made from pixel-art streams of clouds. The Godot burst
-now uses six pale shaded streams with winding paths, rounded cloud heads,
-staggered release and wisps that thin and break apart over 0.60s. Open
+The user requested wind made from pixel-art streams of clouds, then rejected
+the first draft as unnatural. The revised Godot burst uses five newly drawn
+curved ribbons in the original Gust's mint-white/teal palette. Tails dissipate
+early and the last wisps ease to rest over 0.60s. Open
 `spell-godot.sh --play-gust` to review it with pause, quarter speed and scrubbing.
-Godot import and native GPU capture pass; onset/travel captures were inspected.
+Godot import and native GPU capture pass; early/middle/ending frames were inspected.
 User motion review and export/in-game integration remain pending; the committed
 game atlases and player-wind clip still contain the previous baseline below.
 

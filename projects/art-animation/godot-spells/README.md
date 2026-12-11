@@ -165,14 +165,19 @@ same revision. The Godot workshop previews art; actual combat is decided in Bevy
 ## Gust — pixel-cloud rework draft
 
 The user requested a visual rework on 2026-12-11: imitate a gust of wind with
-pixel-art cloud streams. `gust_burst.gd` now draws six shaded, pale cloud
-streams with winding paths, scalloped heads, staggered release and thin shed
-wisps. Rush, stretch and breakup use the existing 48-frame, 0.60s timing and
-radius. `stream_count`, radius and the three cloud colors are editable exports.
+pixel-art cloud streams. The first six-stream draft was rejected as unnatural.
+The user identified the earlier Gust artwork as the reference: preserve its
+palette without copying image pixels, fade streams faster from beginning to
+end, and ease the ending. `gust_burst.gd` now draws five independent curved
+cloud ribbons with staggered release and the original four-color mint-white /
+mint / teal / shade palette. Each rear dissolves early; the remaining short
+wisps decelerate smoothly toward zero velocity as their thickness disappears.
+The five paths are editable in `STREAMS`; radius and palette are exported.
+Timing remains 48 frames over 0.60s. No reference image pixels are used.
 
 `--play-gust` opens the new source draft; Space pauses, R replays, 1/2 change
 speed and the slider scrubs. Godot import and native GPU capture pass, with
-onset/travel images inspected. User motion review is pending. This draft has
+early/middle/ending images inspected. User motion review is pending. This draft has
 not been exported into the game: the existing `gust-burst-v1` atlas and
 body-attached `gust-hit-v1` retain the accepted baseline described below.
 Review the source motion before exporting and checking solo/LAN presentation.

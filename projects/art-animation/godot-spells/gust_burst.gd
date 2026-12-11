@@ -1,13 +1,21 @@
 @tool
 extends Node2D
-## A short blast of scalloped cloud streams, carried outward by the wind.
+## Newly drawn, flowing pixel-cloud ribbons in the original Gust palette.
 const FRAME_COUNT := 48
 const DURATION := 0.60
 @export var radius := 96.0
-@export_range(3, 9, 1) var stream_count := 6
-@export var highlight := Color("f4fcfa")
-@export var cloud := Color("dcece9")
-@export var shadow := Color("a1c7ca")
+@export var highlight := Color("eefdf4")
+@export var cloud := Color("b2f4dd")
+@export var teal := Color("63cbbd")
+@export var shadow := Color("397f8d")
+# Different sweeping paths rather than evenly spaced radial spokes.
+const STREAMS := [
+	[Vector2(2, -3), Vector2(26, -24), Vector2(59, -8), Vector2(76, -42), 0.0, 0.96, 2.9],
+	[Vector2(3, 1), Vector2(27, 12), Vector2(58, -29), Vector2(90, -5), 0.035, 0.91, 3.4],
+	[Vector2(2, 4), Vector2(21, 25), Vector2(52, -2), Vector2(80, 26), 0.08, 0.85, 2.7],
+	[Vector2(5, 5), Vector2(27, 18), Vector2(38, 48), Vector2(67, 48), 0.015, 0.92, 2.0],
+	[Vector2(5, -6), Vector2(22, -30), Vector2(39, -42), Vector2(58, -37), 0.11, 0.81, 1.7],
+]
 @export_range(0.0, 1.0, 0.01) var progress := 0.0:
 	set(value):
 		progress = clampf(value, 0.0, 1.0)
@@ -36,68 +44,57 @@ func puff(center: Vector2, wide: float, tall: float, angle: float, color: Color)
 				continue
 			draw_rect(Rect2(point, Vector2.ONE), color)
 
-func stream_point(distance: float, angle: float, bend: float, phase: float) -> Vector2:
-	var sideways := sin(distance * 0.065 + phase) * bend * minf(distance / 30.0, 1.0)
-	return Vector2(distance, sideways).rotated(angle)
+func stream_point(path: Array, t: float) -> Vector2:
+	return path[0].bezier_interpolate(path[1], path[2], path[3], t) * radius / 96.0
 
 func _draw() -> void:
 	var p := roundf(progress * (FRAME_COUNT - 1)) / float(FRAME_COUNT - 1)
 	if p >= 1.0:
 		return
-	var random := RandomNumberGenerator.new()
-	for i in stream_count:
-		random.seed = 52183 + i * 104729
-		var birth := 0.0 if i == stream_count / 2 else random.randf_range(0.01, 0.15)
-		var lifetime := random.randf_range(0.77, 0.84)
-		var age := (p - birth) / lifetime
+	for i in STREAMS.size():
+		var path: Array = STREAMS[i]
+		var age: float = (p - path[4]) / path[5]
 		if age < 0.0 or age >= 1.0:
 			continue
-		var lane := float(i) / float(stream_count - 1)
-		var angle := lerpf(-0.87, 0.87, lane) + random.randf_range(-0.10, 0.10)
-		var bend := random.randf_range(6.0, 12.0) * (-1.0 if i % 2 == 0 else 1.0)
-		var phase := random.randf_range(-0.8, 0.8)
-		var flow := 1.0 - pow(1.0 - age, 2.5)
-		var reach := random.randf_range(73.0, 86.0)
-		var head := 7.0 + flow * reach
-		# The rear catches up: stretch first, then pull free of the hand.
-		var length := (15.0 + sin(age * PI) * 43.0) * (1.0 - age * 0.40)
-		var tail := maxf(2.0, head - length)
-		var thickness := random.randf_range(3.8, 5.5)
-		var dissolve := clampf((age - 0.48) / 0.52, 0.0, 1.0)
-		# Continuous shaded undersides and scalloped lit bodies.
-		for layer in 2:
-			for sample in 25:
-				var t := float(sample) / 24.0
-				var distance := lerpf(tail, head, t)
-				var scallop := 0.76 + sin(t * 24.0 + i * 2.1) * 0.23
-				var width := thickness * (0.18 + t * 0.82) * scallop
-				width *= maxf(0.13, 1.0 - dissolve * 1.1)
-				# Stable gaps open as the moving cloudlets disperse.
-				if dissolve > 0.0 and sin(t * 32.0 + i * 3.7) < dissolve * 1.8 - 1.0:
+		# Fast initial travel, then a smooth coast to zero end velocity.
+		var flow := 1.0 - pow(1.0 - age, 3.8)
+		var head := 0.12 + flow * 0.85
+		var dissolve := smoothstep(0.18, 1.0, age)
+		# The rear dissolves early, leaving a short drifting wisp at the front.
+		var span := (0.14 + sin(age * PI) * 0.48) * (1.0 - smoothstep(0.10, 0.82, age) * 0.72)
+		var tail := maxf(0.0, head - span)
+		for layer in 3:
+			for sample in 54:
+				var along := float(sample) / 53.0
+				var t := lerpf(tail, head, along)
+				var point := stream_point(path, t)
+				var tangent := stream_point(path, minf(1.0, t + 0.006)) - point
+				var angle := tangent.angle()
+				var normal := Vector2(-sin(angle), cos(angle))
+				# Stable cloud lobes move with the ribbon instead of flickering.
+				var lobes := 0.85 + sin(along * 23.0 + i * 2.3) * 0.15
+				var taper := pow(maxf(0.0, sin(along * PI)), 0.65)
+				var width: float = path[6] * taper * lobes * (1.0 - dissolve)
+				if width < 0.34:
 					continue
-				var point := stream_point(distance, angle, bend, phase)
-				var offset := Vector2(0.0, 1.0).rotated(angle)
-				if layer == 0:
-					puff(point + offset, 3.2, width + 0.6, angle, shadow)
-				else:
-					puff(point, 3.4, width, angle, cloud)
-					if t > 0.35 and dissolve < 0.65:
-						puff(point - offset * width * 0.4, 2.0, maxf(0.6, width * 0.43), angle, highlight)
-		# Leading cloud lobes roll sideways and separate into wisps.
-		for lobe in 3:
-			var distance := head - float(lobe) * 4.0
-			var point := stream_point(distance, angle, bend, phase)
-			point += Vector2(0.0, sin(age * 5.0 + lobe * 2.2 + i) * (1.5 + age * 3.0)).rotated(angle)
-			var size := (4.6 - lobe * 0.6) * (0.6 + sin(age * PI) * 0.4) * (1.0 - dissolve)
-			if size > 0.65:
-				puff(point + Vector2.DOWN, size * 1.4, size, angle, shadow)
-				puff(point, size * 1.4, size * 0.8, angle, cloud)
-				puff(point + Vector2.UP, size, size * 0.4, angle, highlight)
-		for fragment in 3:
-			var fragment_age := age - float(fragment) * 0.06
-			if fragment_age < 0.12 or fragment_age > 0.87:
+				# Gaps start at the rear, then gently eat into the remaining cloud.
+				var erosion := dissolve * (1.0 - along) * 1.4
+				if sin(along * 31.0 + i * 4.1) < erosion * 2.0 - 1.0:
+					continue
+				match layer:
+					0:
+						puff(point + normal * 0.6, 1.7, width + 0.45, angle, teal if age < 0.55 else shadow)
+					1:
+						puff(point, 1.8, width, angle, cloud if age < 0.62 else teal)
+					2:
+						if width > 0.8 and sin(along * 17.0 + i) > -0.25 and age < 0.64:
+							puff(point - normal * width * 0.45, 1.5, width * 0.32, angle, highlight if age < 0.32 else cloud)
+		# Two little cloud shreds follow each stream, close to its fading rear.
+		for shred in 2:
+			if age < 0.12 or age > 0.65 - shred * 0.08:
 				continue
-			var point := stream_point(tail - 3.0 - fragment * 4.0, angle, bend, phase)
-			point += Vector2(0.0, sin(i + fragment * 2.0) * age * 5.0).rotated(angle)
-			var size := (1.7 - fragment * 0.3) * (1.0 - fragment_age)
-			puff(point, size * 2.0, maxf(0.6, size), angle, cloud)
+			var t := maxf(0.0, tail - 0.04 - shred * 0.045)
+			var point := stream_point(path, t)
+			var tangent := stream_point(path, t + 0.01) - point
+			point.y += sin(i * 2.1 + shred) * age * 3.0
+			puff(point, 1.6, 0.7, tangent.angle(), teal)
