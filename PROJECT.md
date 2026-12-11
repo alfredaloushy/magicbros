@@ -2,7 +2,23 @@
 
 This file is updated as work progresses. Open it alongside the conversation to follow the build.
 
-## Current milestone: Gust mystical-wind baseline accepted and integrated
+## Current work: Gust pixel-cloud visual rework
+
+On 2026-12-11, after reopening the game for Gust review, the user requested a
+visual rework that imitates a gust of wind with pixel-art streams of clouds.
+The Godot source now previews six pale, shaded cloud streams with staggered
+release, winding paths, scalloped heads and trailing wisps. They rush outward,
+thin and break apart within the existing 0.60s clip. `spell-godot.sh --play-gust`
+opens the draft with pause, slow motion and scrubbing. Godot import passes;
+native GPU captures of onset, travel, dissipation and Fireball return were
+generated, and onset/travel frames were visually inspected.
+
+This is an authoring draft awaiting user motion review. The checked-in Gust
+atlases, player-wind clip and solo/LAN game presentation still use the previous
+accepted baseline. No combat or network behavior has changed. Next: review the
+cloud-stream motion, refine it, then export and validate game integration.
+
+## Previous milestone: Gust mystical-wind baseline accepted and integrated
 
 The user requested the Gust baseline after accepting Fireball. The chosen
 palette combines pale mint-white highlights with stronger teal. Feedback moved
@@ -295,8 +311,10 @@ mobile controls, a polished combat slice, complete matches, expanded combat and
 release hardening. Each milestone has an explicit pass condition.
 
 The user accepted the Fireball aiming-gather and instant-release baseline.
-Retain it for further tuning. The user accepted the mystical Gust baseline in Godot.
-Continue in-game follow-up for scale, player-attached wind and returns.
+Retain it for further tuning. The user requested a pixel-cloud Gust visual rework
+after reviewing the mystical baseline. Review the new Godot cloud-stream draft,
+then export it and continue in-game follow-up for scale, player-attached wind
+and returns.
 Playtest clashes as part of normal solo/LAN combat and record tuning feedback.
 Character recoil/tumble, sound and mobile readability remain pending.
 Flight and the Fireball impact/hit baseline remain available.

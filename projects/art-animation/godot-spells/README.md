@@ -162,16 +162,31 @@ part of the shared simulation, with protocol v4 sending presentation state to
 LAN clients. The host alone tracks once-only wave hits. Both peers need the
 same revision. The Godot workshop previews art; actual combat is decided in Bevy.
 
-## Gust — accepted mystical-wind baseline
+## Gust — pixel-cloud rework draft
 
-The user chose pale mint-white highlights plus stronger teal. The current
-`gust_burst.tscn` has one restrained broken pressure front, five loose open
+The user requested a visual rework on 2026-12-11: imitate a gust of wind with
+pixel-art cloud streams. `gust_burst.gd` now draws six shaded, pale cloud
+streams with winding paths, scalloped heads, staggered release and thin shed
+wisps. Rush, stretch and breakup use the existing 48-frame, 0.60s timing and
+radius. `stream_count`, radius and the three cloud colors are editable exports.
+
+`--play-gust` opens the new source draft; Space pauses, R replays, 1/2 change
+speed and the slider scrubs. Godot import and native GPU capture pass, with
+onset/travel images inspected. User motion review is pending. This draft has
+not been exported into the game: the existing `gust-burst-v1` atlas and
+body-attached `gust-hit-v1` retain the accepted baseline described below.
+Review the source motion before exporting and checking solo/LAN presentation.
+
+## Gust — previous accepted mystical-wind baseline
+
+The user chose pale mint-white highlights plus stronger teal. The integrated
+atlas has one restrained broken pressure front, five loose open
 swirls and 144 independently timed motes with mint-white glints. The requested
 direction is mystical wind with fewer waves and denser particles, retaining
 the original loose swirls. The tight curls and single uniform shockwave were
 rejected as robotic. The user accepted the denser particles and longer slowing
-finish as the baseline in Godot. Particle and swirl counts are editable exports
-alongside radius and palette colors.
+finish as the baseline in Godot. This describes the previous source and the
+currently integrated atlas; the source is now the cloud-stream draft above.
 
 Wave travel, swirl motion and particle drift strongly decelerate toward rest
 over 0.60s, allowing the wind to linger and dissipate after the initial rush.

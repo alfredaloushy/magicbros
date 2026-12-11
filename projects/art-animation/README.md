@@ -1,10 +1,20 @@
 # Wild Magic Academy — art and animation project
 
-Status: Fireball flight is finished; Gust, impact, lingering residue and player-hit
-feedback now have integrated Godot baselines. Character motion approval and
-map artwork remain pending.
+Status: Gust has a new pixel-cloud authoring draft awaiting motion review.
+Fireball and the previous Gust baseline remain integrated in the game.
+Character motion approval and map artwork remain pending.
 
 ## Current work
+
+### Gust — pixel-cloud visual rework in review
+
+The user requested wind made from pixel-art streams of clouds. The Godot burst
+now uses six pale shaded streams with winding paths, rounded cloud heads,
+staggered release and wisps that thin and break apart over 0.60s. Open
+`spell-godot.sh --play-gust` to review it with pause, quarter speed and scrubbing.
+Godot import and native GPU capture pass; onset/travel captures were inspected.
+User motion review and export/in-game integration remain pending; the committed
+game atlases and player-wind clip still contain the previous baseline below.
 
 ### Gust — accepted mystical-wind baseline
 
